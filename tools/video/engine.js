@@ -183,15 +183,22 @@ export function priceTag(parent, p, { size = 3, at = 0 } = {}) {
 
 const PALETTE = { PowerPoint: ['#7c2d12', '#ea580c'], Excel: ['#14532d', '#16a34a'], Word: ['#1e3a8a', '#2563eb'], 'Pages de garde': ['#334155', '#64748b'] };
 
-/**
- * Carte « diapositive » : vraie capture du produit, ou diapositive de remplacement si elle manque.
- * Dimensionnée pour tenir dans `box` (rem) en gardant son format. Retourne { card, w, h }.
- */
-export function slideCard(parent, p, box, { radius = 1.8, shine = null } = {}) {
-  const ratio = p.w && p.h ? p.w / p.h : 16 / 10;
+/** Dimensions (rem) d'une image de format `ratio` (largeur/hauteur) qui tient dans `box` sans déformation. */
+export function fitBox(ratio, box) {
   let w = box.w;
   let h = w / ratio;
   if (h > box.h) { h = box.h; w = h * ratio; }
+  return { w, h };
+}
+
+export const ratioOf = (p) => (p.w && p.h ? p.w / p.h : 16 / 10);
+
+/**
+ * Carte « diapositive » : vraie capture du produit (jamais rognée ni déformée), ou diapositive de remplacement
+ * si elle manque. Dimensionnée pour tenir dans `box` (rem). Retourne { card, w, h }.
+ */
+export function slideCard(parent, p, box, { radius = 1.8, shine = null } = {}) {
+  const { w, h } = fitBox(ratioOf(p), box);
   const card = el('div', 'card', parent, { width: `${w}rem`, height: `${h}rem`, borderRadius: `${radius}rem` });
   if (p.img) {
     el('img', '', card, null, null, { src: p.img, alt: '' });

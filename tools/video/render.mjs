@@ -26,10 +26,10 @@ const FPS = opt('fps', 30);
 const JOBS = opt('jobs', Math.max(1, Math.min(3, os.cpus().length - 1)));
 
 // Format vertical 9:16 (réseaux sociaux / WhatsApp) et horizontal 16:9 (vidéo d'accueil)
-const V = { vw: 720, vh: 1280, dsf: 1.5, out: [720, 1280], crf: 24, poster: { size: [540, 960], q: 76 } };
+const V = { vw: 720, vh: 1280, dsf: 1.5, out: [720, 1280], crf: 24, poster: { size: [540, 960], q: 78 } };
 const TARGETS = {
-  showreel: { vw: 1280, vh: 720, dsf: 1, out: [960, 540], crf: 27, video: 'assets/video/showreel.mp4', poster: { file: 'assets/video/showreel-poster.jpg', at: 5.1, size: [960, 540], q: 78 } },
-  promo: { ...V, video: 'assets/video/promo.mp4', poster: { ...V.poster, file: 'assets/video/promo-poster.jpg', at: 9.3 } },
+  showreel: { vw: 1280, vh: 720, dsf: 1, out: [960, 540], crf: 25, video: 'assets/video/showreel.mp4', poster: { file: 'assets/video/showreel-poster.jpg', at: 5.1, size: [960, 540], q: 78 } },
+  promo: { ...V, video: 'assets/video/promo.mp4', poster: { ...V.poster, file: 'assets/video/promo-poster.jpg', at: 7.05 } },
   powerpoint: { ...V, video: 'assets/video/powerpoint.mp4', poster: { ...V.poster, file: 'assets/video/powerpoint-poster.jpg', at: 3.7 } },
   excel: { ...V, video: 'assets/video/excel.mp4', poster: { ...V.poster, file: 'assets/video/excel-poster.jpg', at: 3.7 } },
   word: { ...V, video: 'assets/video/word.mp4', poster: { ...V.poster, file: 'assets/video/word-poster.jpg', at: 3.7 } },
@@ -72,7 +72,7 @@ async function openScene(ctx, scene, t) {
 }
 
 async function still(name, t, spec, scene = name) {
-  const ctx = await browser.newContext({ viewport: { width: spec.size ? spec.size[0] : t.vw, height: spec.size ? spec.size[1] : t.vh }, deviceScaleFactor: t.dsf });
+  const ctx = await browser.newContext({ viewport: { width: spec.size ? spec.size[0] : t.vw, height: spec.size ? spec.size[1] : t.vh }, deviceScaleFactor: spec.size ? 1 : t.dsf });
   const sized = spec.size ? { ...t, vw: spec.size[0], vh: spec.size[1] } : t;
   const { page } = await openScene(ctx, scene, sized);
   await page.evaluate((at) => window.__seek(at), spec.at);
@@ -109,8 +109,9 @@ async function video(name, t) {
   const [ow, oh] = t.out;
   const ff = spawn('ffmpeg', [
     '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0',
-    '-vf', `scale=${ow}:${oh}:flags=lanczos,format=yuv420p`,
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(t.crf), '-profile:v', 'high', '-r', String(FPS), '-g', String(FPS * 2),
+    // bruit fixe très léger : évite les paliers (« banding ») dans les dégradés sombres après compression
+    '-vf', `scale=${ow}:${oh}:flags=lanczos,noise=alls=3:allf=u,format=yuv420p`,
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(t.crf), '-x264-params', 'aq-mode=3:aq-strength=1.0', '-profile:v', 'high', '-r', String(FPS), '-g', String(FPS * 2),
     '-movflags', '+faststart', '-an', file,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => { ff.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg a échoué (${c})`)))); ff.on('error', rej); });

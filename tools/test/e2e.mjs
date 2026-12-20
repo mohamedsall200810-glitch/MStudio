@@ -15,6 +15,19 @@ const OUT = process.env.SHOTS || path.join(ROOT, 'tools/.tmp-shots');
 fs.mkdirSync(OUT, { recursive: true });
 const FIX = process.env.FIXTURES || path.join(ROOT, 'tools/test/fixtures');
 
+/** Fait défiler toute la page (les blocs « reveal » apparaissent au défilement) puis prend une capture pleine page. */
+async function fullPageShot(page, file) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 500) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(OUT, file), fullPage: true });
+}
+
 /* ---------- données de test ---------- */
 const fx = (f) => (FIX && fs.existsSync(path.join(FIX, f)) ? path.join(FIX, f) : null);
 const restJson = fx('products.rest.json') ? JSON.parse(fs.readFileSync(fx('products.rest.json'), 'utf8')) : syntheticRest();
@@ -131,6 +144,7 @@ await scenario('Catalogue : cartes, compteurs, promotions, aucune erreur', async
   await page.locator('#catalogue').scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(OUT, 'desktop-catalogue.png') });
+  await fullPageShot(page, 'desktop-full.png');
   assert.deepEqual(problems, []);
   await ctx.close();
 });
@@ -363,6 +377,20 @@ await scenario('Images : optimiseur Vercel utilisé, repli sur l’original s’
   await r.ctx.close();
 });
 
+await scenario('Captures très larges : affichées en entier dans les cartes (pas rognées)', async () => {
+  const { ctx, page, problems } = await newPage(browser);
+  const WIDE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAPAAAABkCAIAAAA3wCqQAAAA1klEQVR42u3SAQ0AMAjAsHMhyEET8tEBaSUsi+x6cMWXAEODocHQYGgMDYYGQ4OhwdAYGgwNhgZDg6ExNBgaDA2GBkNjaDA0GBoMDYbG0GBoMDQYGgyNocHQYGgwNBgaQ4OhwdBgaAwNhgZDg6HB0BgaDA2GBkODoTE0GBoMDYYGQ2NoMDQYGgwNhsbQYGgwNBgaDI2hwdBgaDA0GBpDg6HB0GBoMDSGBkODocHQGBoMDYYGQ4OhMTQYGgwNhgZDY2gwNBgaDA2GxtBgaDA0GBoMjaFhjwE5cwGkLia02gAAAABJRU5ErkJggg==', 'base64'); // 240 × 100
+  await page.route('https://i.postimg.cc/**', (r) => r.fulfill({ body: WIDE, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }));
+  await page.goto(BASE);
+  await page.waitForSelector('#products-grid .product-card img');
+  await page.waitForFunction(() => [...document.querySelectorAll('#products-grid .product-card img')].filter((i) => i.complete && i.naturalWidth > 0).length >= 3);
+  await page.waitForTimeout(300); // laisse passer l'événement « load » des dernières images
+  const classes = await page.$$eval('#products-grid .product-card img', (list) => list.filter((i) => i.complete && i.naturalWidth > 0).map((i) => i.className)); // les images hors écran ne sont pas encore chargées (lazy)
+  assert.ok(classes.length > 0 && classes.every((c) => c.includes('object-contain') && !c.includes('object-cover')), `images larges en object-contain : ${JSON.stringify(classes.slice(0, 4))}`);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
 await scenario('Mobile 390×844 : pas de débordement horizontal, bouton WhatsApp, galerie qui défile', async () => {
   const { ctx, page, problems } = await newPage(browser, { mobile: true });
   await page.goto(BASE);
@@ -384,6 +412,8 @@ await scenario('Mobile 390×844 : pas de débordement horizontal, bouton WhatsAp
   await page.waitForSelector('#product-modal:not([hidden])');
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(OUT, 'mobile-product-modal.png') });
+  await page.keyboard.press('Escape');
+  await fullPageShot(page, 'mobile-full.png');
   assert.deepEqual(problems, []);
   await ctx.close();
 });

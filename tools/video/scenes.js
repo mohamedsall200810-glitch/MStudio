@@ -1,7 +1,7 @@
 /* Scènes vidéo M-Studio. Toutes les mesures sont en « rem » (1 rem = 1 % de la largeur) : la mise en page est identique
    quelle que soit la taille de rendu. Les données (titres, prix, captures) viennent du catalogue réel (cache/data.json). */
 import {
-  an, el, background, scene, reveal, rise, brand, logoMark, priceTag, slideCard, hasPromo, waIcon, checkIcon,
+  an, el, background, scene, reveal, rise, brand, logoMark, priceTag, slideCard, fitBox, ratioOf, hasPromo, waIcon, checkIcon,
 } from './engine.js';
 
 /* ------------------------------------------------------------------ données */
@@ -13,21 +13,22 @@ function pick(data, category, keywords, n) {
   const list = data.products.filter((p) => p.category === category);
   const out = [];
   for (const k of keywords) {
-    const f = list.find((p) => p.title.toLowerCase().includes(k.toLowerCase()) && !out.includes(p));
+    const has = (p) => p.title.toLowerCase().includes(k.toLowerCase()) && !out.includes(p);
+    const f = list.find(has) || data.products.find(has); // un modèle mal classé dans le catalogue peut quand même être mis en avant
     if (f) out.push(f);
   }
   for (const p of list) if (out.length < n && !out.includes(p)) out.push(p);
   return out.slice(0, n);
 }
 
-const minPrice = (data, category) => Math.min(...data.products.filter((p) => p.category === category).map(eff));
+const minPrice = (data, category, shown = []) => Math.min(...data.products.filter((p) => p.category === category).concat(shown).map(eff));
 
 /** Sélections « vitrine » : mots-clés pour viser les modèles les plus parlants, avec repli automatique. */
 const FEATURED = {
   PowerPoint: ['Soutenance', 'Corporate', 'Company Profile'],
-  Excel: ['Budget', 'Bienvenue', 'formules'],
+  Excel: ['Budget', 'Journal', 'Bienvenue'],
   Word: ['Pack de 5 CV', 'Pack de 2 CV', 'CV Professionnel'],
-  'Pages de garde': ['Pack de 5 Pages', 'Premium'],
+  'Pages de garde': ['Pack de 5 Pages', 'Premium', 'Pack de 2 Pages'],
 };
 
 const CAT = {
@@ -71,11 +72,13 @@ function chip(parent, text, { size = 2, blue = false, style = {} } = {}) {
 }
 
 /** Pose une carte (vraie capture) avec entrée, flottement et reflet optionnel. */
-function card(parent, p, box, { at = 0, x = 0, y = 0, rot = 0, scale = 1, exitAt = null, from = 'right', shine = null, radius = 1.8, glow = true } = {}) {
+function card(parent, p, box, { at = 0, x = 0, y = 0, rot = 0, scale = 1, exitAt = null, from = 'right', shine = null, radius = 1.8, glow = true, drift = null } = {}) {
   const wrap = abs(parent, { left: `${box.cx}rem`, top: `${box.cy}rem`, width: 0, height: 0 });
   const place = abs(wrap, { left: 0, top: 0, width: 0, height: 0, transform: `translate(${x}rem, ${y}rem) rotate(${rot}deg) scale(${scale})` });
   const anim = abs(place, { left: 0, top: 0, width: 0, height: 0 });
-  const floaty = abs(anim, { left: 0, top: 0, width: 0, height: 0 });
+  const slow = abs(anim, { left: 0, top: 0, width: 0, height: 0 });
+  const floaty = abs(slow, { left: 0, top: 0, width: 0, height: 0 });
+  if (drift) an(slow, [{ transform: 'scale(1)' }, { transform: `scale(${drift.to || 1.05})` }], { at: drift.at, dur: drift.dur, ease: 'linear' });
   const { card: c, w, h } = slideCard(floaty, p, box, { radius, shine });
   c.style.left = `${-w / 2}rem`;
   c.style.top = `${-h / 2}rem`;
@@ -187,50 +190,54 @@ function brandScene(stage, r, t0, t1, { line = 'Modèles prêts à l’emploi' }
   const wm = el('div', 'wordmark', abs(s, { left: 0, right: 0, top: `${cy + 20}rem`, textAlign: 'center' }), { fontSize: '14rem' }, 'M-Studio');
   rise(wm.parentElement, { at: t0 + 0.35, y: '3rem' });
   reveal(abs(s, { left: '8rem', right: '8rem', top: `${cy + 42}rem`, textAlign: 'center' }), line, { at: t0 + 0.65, stagger: 0.08, cls: 'h', style: { fontSize: '5.2rem', color: '#bfdbfe', fontWeight: 700, letterSpacing: '-.02em' } });
-  const chips = abs(s, { left: '4rem', right: '4rem', top: `${cy + 62}rem`, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.8rem' });
+  const chips = abs(s, { left: '2rem', right: '2rem', top: `${cy + 62}rem`, display: 'flex', justifyContent: 'center', gap: '1.4rem' });
   ['PowerPoint', 'Excel', 'Word', 'Pages de garde'].forEach((c, i) => {
-    const ch = chip(chips, c, { size: 3.4, blue: i % 2 === 0 });
+    const ch = chip(chips, c, { size: 2.9, blue: i % 2 === 0 });
     rise(ch, { at: t0 + 1.0 + i * 0.12, dur: 0.6, y: '2rem' });
   });
   return s;
 }
 
-function productBeat(stage, r, t0, t1, p, { index = 0, total = 1, catLabel = null } = {}) {
+function productBeat(stage, r, t0, t1, p, { index = 0, total = 1 } = {}) {
   const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.35 });
   brandTag(s, t0 + 0.1);
   const cat = CAT[p.category] || { label: p.category };
-  const dur = t1 - t0;
 
-  // pastille catégorie + format
-  const top = r.h * 0.165;
-  const row = abs(s, { left: 0, right: 0, top: `${top}rem`, display: 'flex', justifyContent: 'center', gap: '1.6rem' });
-  chip(row, catLabel || cat.label, { size: 3.6, blue: true });
+  // L'ensemble (pastilles, capture, titre, prix, points) est centré verticalement, quelle que soit la forme de la capture.
+  const box = { w: 88, h: r.h * 0.4 };
+  const { h } = fitBox(ratioOf(p), box);
+  const fs = p.short.length <= 22 ? 7.2 : p.short.length <= 34 ? 6.2 : 5.4;
+  const capacity = 86 / (fs * 0.52);
+  const titleH = (p.short.length > capacity ? 2 : 1) * fs * 1.1;
+  const chipsH = 6.5;
+  const priceH = 11;
+  const group = chipsH + 5 + h + 8 + titleH + 4 + priceH + (total > 1 ? 9 + 1.6 : 0);
+  let y = Math.max(24, r.h / 2 + 2 - group / 2);
+
+  const row = abs(s, { left: 0, right: 0, top: `${y}rem`, display: 'flex', justifyContent: 'center', gap: '1.6rem' });
+  chip(row, cat.label, { size: 3.6, blue: true });
   if (p.format) chip(row, p.format, { size: 3.6 });
   rise(row, { at: t0 + 0.1, dur: 0.6, y: '2rem' });
+  y += chipsH + 5;
 
-  // carte
-  const boxW = 86;
-  const boxH = r.h * 0.4;
-  const cy = r.h * 0.435;
-  card(s, p, { w: boxW, h: boxH, cx: 50, cy }, { at: t0 + 0.2, exitAt: t1 - 0.4, shine: t0 + 0.9, radius: 2.2 });
+  card(s, p, { ...box, cx: 50, cy: y + h / 2 }, { at: t0 + 0.2, exitAt: t1 - 0.4, shine: t0 + 0.9, radius: 2.2, drift: { at: t0 + 0.2, dur: t1 - t0 - 0.2, to: 1.04 } });
+  y += h + 8;
 
-  // titre + prix
-  const ty = r.h * 0.665;
-  const title = abs(s, { left: '7rem', right: '7rem', top: `${ty}rem`, textAlign: 'center' });
-  const fs = p.short.length <= 22 ? 7.2 : p.short.length <= 34 ? 6.2 : 5.4;
-  reveal(title, p.short, { at: t0 + 0.45, stagger: 0.05, dur: 0.7, style: { fontSize: `${fs}rem`, lineHeight: 1.08 } });
-  const pt = abs(s, { left: 0, right: 0, top: `${ty + 19}rem`, display: 'flex', justifyContent: 'center' });
+  const title = abs(s, { left: '6rem', right: '6rem', top: `${y}rem`, textAlign: 'center' });
+  reveal(title, p.short, { at: t0 + 0.45, stagger: 0.05, dur: 0.7, style: { fontSize: `${fs}rem`, lineHeight: 1.1 } });
+  y += titleH + 4;
+
+  const pt = abs(s, { left: 0, right: 0, top: `${y}rem`, display: 'flex', justifyContent: 'center' });
   priceTag(pt, p, { size: 5.8, at: t0 + 0.8 });
+  y += priceH + 9;
 
-  // petits points de progression
   if (total > 1) {
-    const dots = abs(s, { left: 0, right: 0, top: `${r.h * 0.885}rem`, display: 'flex', justifyContent: 'center', gap: '1.4rem' });
+    const dots = abs(s, { left: 0, right: 0, top: `${y}rem`, display: 'flex', justifyContent: 'center', gap: '1.4rem' });
     for (let i = 0; i < total; i++) {
       el('i', '', dots, { width: i === index ? '5rem' : '1.6rem', height: '1.6rem', borderRadius: '9rem', background: i === index ? '#60a5fa' : 'rgba(255,255,255,.25)', display: 'block' });
     }
     rise(dots, { at: t0 + 0.9, dur: 0.5, y: '1rem' });
   }
-  void dur;
   return s;
 }
 
@@ -272,7 +279,7 @@ function category(name) {
   return ({ stage, W, H, data }) => {
     const r = R(W, H);
     const c = CAT[name];
-    const items = pick(data, name, FEATURED[name], name === 'Pages de garde' ? 2 : 3);
+    const items = pick(data, name, FEATURED[name], 3);
     const beat = 2.6;
     const tHook = 1.9;
     const T = tHook + items.length * beat + 3.1;
@@ -285,9 +292,9 @@ function category(name) {
     const sb = el('div', 'muted', abs(s, { left: '9rem', right: '9rem', top: `${top + 36}rem`, textAlign: 'center' }), { fontSize: '4.8rem', fontWeight: 700 }, `Modèles ${c.label} prêts à l’emploi`);
     rise(sb.parentElement, { at: 0.55 });
     const from = abs(s, { left: 0, right: 0, top: `${top + 52}rem`, display: 'flex', justifyContent: 'center' });
-    const fp = el('div', 'chip blue', from, { fontSize: '4rem' }, `dès ${fmt(minPrice(data, name))}`);
+    const fp = el('div', 'chip blue', from, { fontSize: '4rem' }, `dès ${fmt(minPrice(data, name, items))}`);
     rise(fp, { at: 0.8, dur: 0.6, y: '2rem' });
-    items.forEach((p, i) => productBeat(stage, r, tHook + i * beat, tHook + (i + 1) * beat, p, { index: i, total: items.length }));
+    items.forEach((p, i) => productBeat(stage, r, tHook + i * beat, tHook + (i + 1) * beat, p, { index: i, total: items.length, catLabel: c.label }));
     ctaScene(stage, r, tHook + items.length * beat, T, data.brand, { last: true });
     return T;
   };
@@ -301,7 +308,7 @@ function showreel({ stage, W, H, data }) {
 
   // 1) intro
   {
-    const s = scene(stage, 0, 3.2, { inDur: 0.6, outDur: 0.4 });
+    const s = scene(stage, 0, 3.2, { inDur: 0.3, outDur: 0.4 });
     const bw = abs(s, { left: 0, right: 0, top: '11rem', display: 'flex', justifyContent: 'center' });
     brand(bw, { size: 10, text: 7.4, at: 0.25 });
     reveal(abs(s, { left: '12rem', right: '12rem', top: '27.5rem', textAlign: 'center' }), 'Des modèles prêts à l’emploi, *pensés pour convaincre.*', { at: 0.8, stagger: 0.06, style: { fontSize: '4.2rem' } });
@@ -324,7 +331,7 @@ function showreel({ stage, W, H, data }) {
     const col = abs(s, { left: '7rem', top: '6rem', bottom: '6rem', width: '44rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: '2.2rem' });
     const row = el('div', '', col, { display: 'flex', gap: '1.2rem' });
     chip(row, c.label, { size: 1.9, blue: true });
-    chip(row, `dès ${fmt(minPrice(data, name))}`, { size: 1.9 });
+    chip(row, `dès ${fmt(minPrice(data, name, items))}`, { size: 1.9 });
     rise(row, { at: t0 + 0.1, dur: 0.6, y: '1.4rem' });
     const head = el('div', '', col);
     reveal(head, c.head, { at: t0 + 0.25, stagger: 0.07, style: { fontSize: '4.8rem' } });
@@ -346,7 +353,7 @@ function showreel({ stage, W, H, data }) {
   });
 
   // 3) appel à l'action
-  ctaScene(stage, r, 3.2 + order.length * beat, T, B, { last: false, vertical: false });
+  ctaScene(stage, r, 3.2 + order.length * beat, T - 0.1, B, { last: false, vertical: false }); // fondu terminé 0,1 s avant la fin : la boucle est invisible
   return T;
 }
 

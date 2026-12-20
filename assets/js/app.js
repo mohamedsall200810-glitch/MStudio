@@ -664,6 +664,20 @@ $('#payment-method').addEventListener('change', (e) => {
   renderCart(); // met à jour le lien WhatsApp avec le moyen de paiement choisi
 });
 
+// Les captures très larges (feuilles Excel, bannières) sont affichées en entier plutôt que rognées au milieu d'un mot.
+document.addEventListener(
+  'load',
+  (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.classList.contains('object-cover')) return;
+    if (img.naturalHeight && img.naturalWidth / img.naturalHeight >= 1.7) {
+      img.classList.remove('object-cover', 'object-top');
+      img.classList.add('object-contain', 'object-center');
+    }
+  },
+  true,
+);
+
 // Image qui ne charge pas : 1) image d'origine, 2) miniature Google Drive, 3) on garde le fond avec la catégorie.
 document.addEventListener(
   'error',

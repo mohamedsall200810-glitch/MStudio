@@ -48,10 +48,9 @@ export function shortTitle(t) {
 }
 
 // --- captures --------------------------------------------------------------------------------------
-async function download(url, file) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; M-Studio-video-builder)' } });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+/** Téléchargement via curl (suit le proxy du système s'il y en a un, réessaie en cas d'erreur passagère de l'hébergeur d'images). */
+function download(url, file) {
+  execFileSync('curl', ['-fsSL', '--retry', '6', '--retry-delay', '3', '--retry-all-errors', '--max-time', '90', '-A', 'Mozilla/5.0 (compatible; M-Studio-video-builder)', '-o', file, url], { stdio: ['ignore', 'ignore', 'pipe'] });
 }
 
 function probe(file) {
@@ -67,7 +66,7 @@ async function prepare(p) {
   try {
     if (refresh || !fs.existsSync(jpg)) {
       const raw = path.join(SRC, p.id);
-      if (refresh || !fs.existsSync(raw)) await download(url, raw);
+      if (refresh || !fs.existsSync(raw)) download(url, raw);
       execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-frames:v', '1', '-vf', "scale='min(1400,iw)':-2:flags=lanczos", '-q:v', '3', jpg]);
     }
     return { img: `/tools/video/cache/img/${p.id}.jpg`, ...probe(jpg) };
@@ -80,7 +79,7 @@ async function prepare(p) {
 const queue = [...products];
 const result = new Map();
 await Promise.all(
-  Array.from({ length: 4 }, async () => {
+  Array.from({ length: 1 }, async () => {
     while (queue.length) {
       const p = queue.shift();
       result.set(p.id, await prepare(p));

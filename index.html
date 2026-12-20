@@ -25,10 +25,10 @@
 
   <!-- Chargement rapide : police locale, connexion anticipée à la base, image d'aperçu de la vidéo -->
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/video/showreel-poster.jpg?v=1" as="image" fetchpriority="high" />
+  <link rel="preload" href="/assets/video/showreel-poster.jpg?v=3" as="image" fetchpriority="high" />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://i.postimg.cc" crossorigin />
-  <link rel="stylesheet" href="/assets/css/styles.css?v=1" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=2" />
 
   <!--
     CONFIGURATION DU SITE (un seul endroit à modifier).
@@ -82,8 +82,8 @@
         "@type": "VideoObject",
         "name": "M-Studio : modèles PowerPoint, Excel, Word et pages de garde",
         "description": "Aperçu en vidéo des modèles numériques M-Studio, payables en MRU et commandés sur WhatsApp.",
-        "thumbnailUrl": "https://m-studio-fawn.vercel.app/assets/video/showreel-poster.jpg?v=1",
-        "contentUrl": "https://m-studio-fawn.vercel.app/assets/video/showreel.mp4?v=1",
+        "thumbnailUrl": "https://m-studio-fawn.vercel.app/assets/video/showreel-poster.jpg?v=3",
+        "contentUrl": "https://m-studio-fawn.vercel.app/assets/video/showreel.mp4?v=3",
         "uploadDate": "2026-12-20",
         "publisher": { "@id": "https://m-studio-fawn.vercel.app/#org" }
       }
@@ -103,6 +103,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.4l4.6 3.8V5.7L7.4 9.5H4z" fill="currentColor"/><path d="M15.5 8.6a4.8 4.8 0 010 6.8M18 6.2a8.2 8.2 0 010 11.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
@@ -171,15 +172,18 @@
           <div class="absolute -inset-5 rounded-[2rem] bg-blue-600/20 blur-3xl" aria-hidden="true"></div>
           <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] shadow-2xl shadow-blue-950/60 aspect-video">
             <video id="hero-video" class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none"
-                   poster="/assets/video/showreel-poster.jpg?v=1" aria-label="Aperçu en vidéo des modèles M-Studio" width="960" height="540">
-              <source src="/assets/video/showreel.mp4?v=1" type="video/mp4" />
+                   poster="/assets/video/showreel-poster.jpg?v=3" aria-label="Aperçu en vidéo des modèles M-Studio" width="960" height="540">
+              <source src="/assets/video/showreel.mp4?v=3" type="video/mp4" />
             </video>
             <button type="button" id="hero-play" data-action="open-video" data-video-id="showreel"
-                    data-video-src="/assets/video/showreel.mp4?v=1" data-video-poster="/assets/video/showreel-poster.jpg?v=1"
+                    data-video-src="/assets/video/showreel.mp4?v=3" data-video-poster="/assets/video/showreel-poster.jpg?v=3"
                     data-video-title="M-Studio : nos modèles en vidéo" data-video-ratio="16 / 9" data-video-category=""
                     class="absolute inset-0 flex items-center justify-center group" aria-label="Regarder la vidéo en grand">
               <span id="hero-play-icon" class="w-16 h-16 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center transition group-hover:scale-105 group-hover:bg-blue-600/80">
                 <svg class="w-7 h-7 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg>
+              </span>
+              <span class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur border border-white/20 px-2.5 py-1 text-[11px] font-semibold text-white">
+                <svg class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true"><use href="#i-volume" /></svg>Avec le son
               </span>
             </button>
           </div>
@@ -192,24 +196,24 @@
     <section id="videos" aria-labelledby="videos-title" class="space-y-5 reveal">
       <div>
         <h2 id="videos-title" class="text-xl sm:text-2xl font-bold text-white">Découvrez nos modèles en vidéo</h2>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">De courts aperçus pour choisir plus vite. Touchez une vidéo pour la regarder, puis partagez-la sur WhatsApp.</p>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">De courts aperçus avec musique et voix off pour choisir plus vite. Touchez une vidéo pour la regarder avec le son, puis partagez-la sur WhatsApp.</p>
       </div>
 
       <div class="flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible">
-        <button type="button" data-action="open-video" data-video-id="promo" data-video-src="/assets/video/promo.mp4?v=1" data-video-poster="/assets/video/promo-poster.jpg?v=1" data-video-title="M-Studio en 20 secondes" data-video-ratio="9 / 16" data-video-category=""
+        <button type="button" data-action="open-video" data-video-id="promo" data-video-src="/assets/video/promo.mp4?v=3" data-video-poster="/assets/video/promo-poster.jpg?v=3" data-video-title="M-Studio en 30 secondes" data-video-ratio="9 / 16" data-video-category=""
                 class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
-          <img src="/assets/video/promo-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src="/assets/video/promo-poster.jpg?v=3" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
           <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
           <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
           <span class="absolute bottom-3 left-3 right-3">
             <span class="block text-[10px] font-semibold uppercase tracking-wider text-blue-300">Présentation</span>
-            <span class="block text-sm font-bold text-white leading-tight">M-Studio en 20 secondes</span>
+            <span class="block text-sm font-bold text-white leading-tight">M-Studio en 30 secondes</span>
           </span>
         </button>
 
-        <button type="button" data-action="open-video" data-video-id="powerpoint" data-video-src="/assets/video/powerpoint.mp4?v=1" data-video-poster="/assets/video/powerpoint-poster.jpg?v=1" data-video-title="Modèles PowerPoint" data-video-ratio="9 / 16" data-video-category="PowerPoint"
+        <button type="button" data-action="open-video" data-video-id="powerpoint" data-video-src="/assets/video/powerpoint.mp4?v=3" data-video-poster="/assets/video/powerpoint-poster.jpg?v=3" data-video-title="Modèles PowerPoint" data-video-ratio="9 / 16" data-video-category="PowerPoint"
                 class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
-          <img src="/assets/video/powerpoint-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src="/assets/video/powerpoint-poster.jpg?v=3" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
           <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
           <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
           <span class="absolute bottom-3 left-3 right-3">
@@ -218,9 +222,9 @@
           </span>
         </button>
 
-        <button type="button" data-action="open-video" data-video-id="excel" data-video-src="/assets/video/excel.mp4?v=1" data-video-poster="/assets/video/excel-poster.jpg?v=1" data-video-title="Modèles Excel" data-video-ratio="9 / 16" data-video-category="Excel"
+        <button type="button" data-action="open-video" data-video-id="excel" data-video-src="/assets/video/excel.mp4?v=3" data-video-poster="/assets/video/excel-poster.jpg?v=3" data-video-title="Modèles Excel" data-video-ratio="9 / 16" data-video-category="Excel"
                 class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
-          <img src="/assets/video/excel-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src="/assets/video/excel-poster.jpg?v=3" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
           <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
           <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
           <span class="absolute bottom-3 left-3 right-3">
@@ -229,9 +233,9 @@
           </span>
         </button>
 
-        <button type="button" data-action="open-video" data-video-id="word" data-video-src="/assets/video/word.mp4?v=1" data-video-poster="/assets/video/word-poster.jpg?v=1" data-video-title="Modèles Word : CV et documents" data-video-ratio="9 / 16" data-video-category="Word"
+        <button type="button" data-action="open-video" data-video-id="word" data-video-src="/assets/video/word.mp4?v=3" data-video-poster="/assets/video/word-poster.jpg?v=3" data-video-title="Modèles Word : CV et documents" data-video-ratio="9 / 16" data-video-category="Word"
                 class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
-          <img src="/assets/video/word-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src="/assets/video/word-poster.jpg?v=3" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
           <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
           <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
           <span class="absolute bottom-3 left-3 right-3">
@@ -240,9 +244,9 @@
           </span>
         </button>
 
-        <button type="button" data-action="open-video" data-video-id="pages-de-garde" data-video-src="/assets/video/pages-de-garde.mp4?v=1" data-video-poster="/assets/video/pages-de-garde-poster.jpg?v=1" data-video-title="Pages de garde" data-video-ratio="9 / 16" data-video-category="Pages de garde"
+        <button type="button" data-action="open-video" data-video-id="pages-de-garde" data-video-src="/assets/video/pages-de-garde.mp4?v=3" data-video-poster="/assets/video/pages-de-garde-poster.jpg?v=3" data-video-title="Pages de garde" data-video-ratio="9 / 16" data-video-category="Pages de garde"
                 class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
-          <img src="/assets/video/pages-de-garde-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src="/assets/video/pages-de-garde-poster.jpg?v=3" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
           <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
           <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
           <span class="absolute bottom-3 left-3 right-3">
@@ -456,6 +460,7 @@
         <span>© <span id="year">2026</span> M-Studio · <button type="button" data-action="open-admin" class="underline hover:text-white">Admin</button></span>
       </div>
     </div>
+    <p class="max-w-6xl mx-auto mt-5 text-xs text-slate-400 text-center sm:text-left">Vidéos : musique et effets sonores générés pour M-Studio, voix off de synthèse « siwis » (SIWIS, Université d’Édimbourg, licence CC BY 4.0).</p>
   </footer>
 
   <!-- BOUTON WHATSAPP FLOTTANT -->

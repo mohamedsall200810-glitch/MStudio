@@ -52,6 +52,9 @@ export function seek(t) {
 export function reset(stage) {
   anims.length = 0;
   ticks.length = 0;
+  cues.length = 0;
+  voice.length = 0;
+  musicPlan = null;
   stage.replaceChildren();
 }
 
@@ -60,6 +63,34 @@ export async function ready(stage) {
   await document.fonts.ready;
   await Promise.all([...stage.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
 }
+
+/* ------------------------------------------------------------------ bande-son (repères) */
+
+/* Les scènes posent des repères sonores à l'instant exact de chaque animation ; audio.mjs les transforme en effets
+   synchronisés et compose la musique sur la même grille de temps (voir le détail des types dans audio.mjs). */
+const cues = [];
+const voice = [];
+let musicPlan = null;
+
+/** Repère sonore à l'instant `t` (secondes) : type = whoosh | pop | tick | ding | chime | run | riser | impact | crash. */
+export const cue = (t, type, opts = {}) => { cues.push({ t: Math.max(0, Math.round(t * 1000) / 1000), type, ...opts }); };
+
+/** Décrit la musique : tempo (bpm) et sections { t, kind: 'lite' | 'full' | 'outro' } alignées sur la grille des temps. */
+export const music = (spec) => { musicPlan = spec; };
+
+/**
+ * Voix off : `text` est prononcé à partir de l'instant `t` (début de la parole, silence initial retiré par voice.mjs).
+ * `max` = durée maximale disponible en secondes : la voix accélère légèrement pour y tenir (voice.mjs avertit si c'est
+ * encore trop long). Le texte est écrit comme il se prononce (nombres en lettres, voir words.js).
+ */
+export const say = (t, text, { max = 4, speed = 1, take = 1 } = {}) => { voice.push({ t: Math.round(t * 1000) / 1000, text, max, speed, take }); };
+
+/** Appelé par boot.js une fois la scène construite. */
+export const getAudio = () => ({
+  cues: cues.slice().sort((a, b) => a.t - b.t),
+  voice: voice.slice().sort((a, b) => a.t - b.t),
+  music: musicPlan,
+});
 
 /* ------------------------------------------------------------------ composants visuels */
 

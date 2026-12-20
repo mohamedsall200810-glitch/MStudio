@@ -1,6 +1,9 @@
 // Génère les vidéos, affiches et images de partage du site (rendu image par image, 100 % reproductible) :
-//   node tools/video/render.mjs [cible …] [--dev] [--no-poster] [--fps=30] [--jobs=3] [--frames=1.5,4,9]
+//   node tools/video/render.mjs [cible …] [--dev] [--no-poster] [--no-audio] [--no-voice] [--audio-only] [--remux] [--fps=30] [--jobs=3] [--frames=1.5,4,9]
 //   (--frames : n'exporte que des images fixes aux instants donnés, dans tools/video/.tmp/frames, pour vérifier la mise en page)
+//   (--audio-only : ne synthétise que la bande-son, dans tools/video/.tmp/audio/<cible>.wav + .json ; --no-audio : vidéo muette ;
+//    --no-voice : musique et effets seulement, sans la voix off ;
+//    --remux : refait la bande-son et remplace la piste son de la vidéo déjà générée, sans refaire les images)
 // Cibles : showreel promo powerpoint excel word pages-de-garde og icon   (par défaut : toutes)
 // Prérequis : ffmpeg, Playwright (Chromium), et `node tools/video/fetch-data.mjs` déjà exécuté.
 import fs from 'node:fs';
@@ -9,6 +12,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { startServer } from '../test/serve.mjs';
+import { renderAudio, writeWav } from './audio.mjs';
+import { synthesize } from './voice.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const require = createRequire(import.meta.url);
@@ -29,11 +34,11 @@ const JOBS = opt('jobs', Math.max(1, Math.min(3, os.cpus().length - 1)));
 const V = { vw: 720, vh: 1280, dsf: 1.5, out: [720, 1280], crf: 24, poster: { size: [540, 960], q: 78 } };
 const TARGETS = {
   showreel: { vw: 1280, vh: 720, dsf: 1, out: [960, 540], crf: 25, video: 'assets/video/showreel.mp4', poster: { file: 'assets/video/showreel-poster.jpg', at: 5.1, size: [960, 540], q: 78 } },
-  promo: { ...V, video: 'assets/video/promo.mp4', poster: { ...V.poster, file: 'assets/video/promo-poster.jpg', at: 7.05 } },
-  powerpoint: { ...V, video: 'assets/video/powerpoint.mp4', poster: { ...V.poster, file: 'assets/video/powerpoint-poster.jpg', at: 3.7 } },
-  excel: { ...V, video: 'assets/video/excel.mp4', poster: { ...V.poster, file: 'assets/video/excel-poster.jpg', at: 3.7 } },
-  word: { ...V, video: 'assets/video/word.mp4', poster: { ...V.poster, file: 'assets/video/word-poster.jpg', at: 3.7 } },
-  'pages-de-garde': { ...V, video: 'assets/video/pages-de-garde.mp4', poster: { ...V.poster, file: 'assets/video/pages-de-garde-poster.jpg', at: 3.7 } },
+  promo: { ...V, video: 'assets/video/promo.mp4', poster: { ...V.poster, file: 'assets/video/promo-poster.jpg', at: 7.35 } },
+  powerpoint: { ...V, video: 'assets/video/powerpoint.mp4', poster: { ...V.poster, file: 'assets/video/powerpoint-poster.jpg', at: 4.4 } },
+  excel: { ...V, video: 'assets/video/excel.mp4', poster: { ...V.poster, file: 'assets/video/excel-poster.jpg', at: 4.4 } },
+  word: { ...V, video: 'assets/video/word.mp4', poster: { ...V.poster, file: 'assets/video/word-poster.jpg', at: 4.4 } },
+  'pages-de-garde': { ...V, video: 'assets/video/pages-de-garde.mp4', poster: { ...V.poster, file: 'assets/video/pages-de-garde-poster.jpg', at: 4.4 } },
   og: { vw: 1200, vh: 630, dsf: 1, still: { file: 'assets/img/og-image.jpg', at: 6, q: 88 } },
   icon: { vw: 180, vh: 180, dsf: 1, still: { file: 'assets/img/apple-touch-icon.png', at: 0, png: true } },
 };
@@ -68,7 +73,23 @@ async function openScene(ctx, scene, t) {
   await page.goto(base);
   await page.waitForFunction(() => typeof window.__build === 'function');
   const info = await page.evaluate((a) => window.__build(a), { scene, W: t.vw, H: t.vh, data });
-  return { page, duration: info.duration };
+  return { page, duration: info.duration, audio: { cues: info.cues, music: info.music, voice: info.voice || [] } };
+}
+
+/** Synthétise la bande-son d'une cible (voix, repères et musique posés par les scènes) → .wav (et .json pour la régler sans refaire l'image). */
+async function makeAudio(name, duration, audio) {
+  const lines = flag('no-voice') ? [] : audio.voice;
+  const clips = lines.length ? await synthesize(lines, { log: (m) => console.log(`  ${m}`) }) : [];
+  for (const c of clips) {
+    if (!c.fits) console.warn(`  ⚠ voix plus longue que sa fenêtre (${c.duration.toFixed(2)} s pour ${c.max.toFixed(2)} s, vitesse ×${c.speed.toFixed(2)}) : « ${c.spoken} »`);
+  }
+  const { L, R, stats } = renderAudio({ duration, music: audio.music, cues: audio.cues, voice: clips });
+  const file = path.join(ROOT, 'tools/video/.tmp/audio', `${name}.wav`);
+  writeWav(file, L, R);
+  fs.writeFileSync(file.replace(/\.wav$/, '.json'), JSON.stringify({ duration, ...audio, voice: lines }, null, 1));
+  const v = stats.voice ? `, voix ${stats.voice.lines} phrases (${stats.voice.finalSpeechLufs.toFixed(1)} LUFS pendant la parole, vitesse max ×${Math.max(...clips.map((c) => c.speed)).toFixed(2)})` : ', sans voix';
+  console.log(`  ♪ ${path.relative(ROOT, file)} — ${stats.lufs.toFixed(1)} LUFS, crête ${stats.peakDb.toFixed(1)} dBFS${v}`);
+  return file;
 }
 
 async function still(name, t, spec, scene = name) {
@@ -80,6 +101,27 @@ async function still(name, t, spec, scene = name) {
   fs.writeFileSync(outPath(spec.file), buf);
   await ctx.close();
   console.log(`  ✓ ${spec.file} (${(buf.length / 1024).toFixed(0)} Ko)`);
+}
+
+/** Remplace la piste son d'une vidéo existante (les images ne sont ni recalculées ni recompressées). */
+async function remux(name, t) {
+  const ctx = await browser.newContext({ viewport: { width: t.vw, height: t.vh }, deviceScaleFactor: 1 });
+  const r = await openScene(ctx, name, t);
+  await ctx.close();
+  const wav = await makeAudio(name, r.duration, r.audio);
+  const file = outPath(t.video);
+  if (!fs.existsSync(file)) throw new Error(`${t.video} n'existe pas encore : générez d'abord la vidéo (sans --remux).`);
+  const tmp = file.replace(/\.mp4$/, '.remux.mp4');
+  await new Promise((res, rej) => {
+    const ff = spawn('ffmpeg', [
+      '-y', '-v', 'error', '-i', file, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+      '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-ac', '2', '-t', String(r.duration), '-movflags', '+faststart', tmp,
+    ], { stdio: ['ignore', 'inherit', 'inherit'] });
+    ff.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg a échoué (${c})`))));
+    ff.on('error', rej);
+  });
+  fs.renameSync(tmp, file);
+  console.log(`  ✓ ${t.video} — piste son remplacée (${(fs.statSync(file).size / 1024 / 1024).toFixed(2)} Mo)`);
 }
 
 async function snapshots(name, t) {
@@ -99,20 +141,25 @@ async function video(name, t) {
   const ctx = await browser.newContext({ viewport: { width: t.vw, height: t.vh }, deviceScaleFactor: t.dsf });
   const pages = [];
   let duration = 0;
+  let audio = null;
   for (let i = 0; i < JOBS; i++) {
     const r = await openScene(ctx, name, t);
     pages.push(r.page);
     duration = r.duration;
+    audio = r.audio;
   }
   const total = Math.round(duration * FPS);
   const file = outPath(t.video);
   const [ow, oh] = t.out;
+  const wav = flag('no-audio') ? null : await makeAudio(name, duration, audio);
   const ff = spawn('ffmpeg', [
     '-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0',
+    ...(wav ? ['-i', wav] : []),
     // bruit fixe très léger : évite les paliers (« banding ») dans les dégradés sombres après compression
     '-vf', `scale=${ow}:${oh}:flags=lanczos,noise=alls=3:allf=u,format=yuv420p`,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', String(t.crf), '-x264-params', 'aq-mode=3:aq-strength=1.0', '-profile:v', 'high', '-r', String(FPS), '-g', String(FPS * 2),
-    '-movflags', '+faststart', '-an', file,
+    ...(wav ? ['-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-ac', '2'] : ['-an']),
+    '-t', String(duration), '-movflags', '+faststart', file,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => { ff.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg a échoué (${c})`)))); ff.on('error', rej); });
   ff.stdin.on('error', () => {});
@@ -146,14 +193,23 @@ async function video(name, t) {
   await done;
   await ctx.close();
   const size = fs.statSync(file).size;
-  console.log(`  ✓ ${t.video} — ${duration.toFixed(1)} s, ${(size / 1024 / 1024).toFixed(2)} Mo, ${ow}×${oh}`);
+  console.log(`  ✓ ${t.video} — ${duration.toFixed(1)} s, ${(size / 1024 / 1024).toFixed(2)} Mo, ${ow}×${oh}${wav ? ', son AAC stéréo' : ', sans son'}`);
 }
 
 try {
   for (const name of todo) {
     const t = TARGETS[name];
     console.log(`▶ ${name}`);
-    if (frameTimes.length) await snapshots(name, t);
+    if (flag('audio-only')) {
+      if (t.video) {
+        const ctx = await browser.newContext({ viewport: { width: t.vw, height: t.vh }, deviceScaleFactor: 1 });
+        const r = await openScene(ctx, name, t);
+        await makeAudio(name, r.duration, r.audio);
+        await ctx.close();
+      }
+    } else if (flag('remux')) {
+      if (t.video) await remux(name, t);
+    } else if (frameTimes.length) await snapshots(name, t);
     else if (t.still) await still(name, t, t.still);
     else {
       await video(name, t);

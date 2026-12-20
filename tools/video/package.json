@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Modules ES du moteur vidéo (chargés par le navigateur et par Node) : évite l’avertissement de typage de Node."
+}

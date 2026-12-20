@@ -31,15 +31,56 @@ sont fabriquées à partir des **vraies captures** du catalogue : les prix et ti
 cd tools
 npm install
 npm run videos:data      # lit le catalogue (lecture seule) et télécharge les captures
-npm run videos           # génère tout (≈ 2 min) ; ex. : node video/render.mjs promo   pour une seule vidéo
+npm run videos           # génère tout (≈ 5 min) ; ex. : node video/render.mjs promo   pour une seule vidéo
 ```
 
 Prérequis : `ffmpeg` et Playwright avec Chromium (`npm i -D playwright && npx playwright install chromium`).
+La voix off demande en plus ≈ 70 Mo de téléchargement la toute première fois (voir « Voix off » plus bas).
 Pour prévisualiser une image précise sans rendre toute la vidéo : `node video/render.mjs promo --frames=2.5,9`
 (résultat dans `tools/video/.tmp/frames`). Les textes et le déroulé se règlent dans `tools/video/scenes.js`.
 
-Après avoir remplacé un fichier de `assets/`, augmentez le `?v=` dans `index.html` (ex. `showreel.mp4?v=2`) pour que les visiteurs reçoivent la nouvelle version.
-Les vidéos n'ont pas de son : ajoutez une musique tendance dans TikTok, Instagram ou CapCut avant de les publier.
+Après avoir remplacé un fichier de `assets/`, augmentez le `?v=` dans `index.html` (ex. `showreel.mp4?v=4`) pour que les visiteurs reçoivent la nouvelle version.
+
+### Bande-son (musique + effets, libres de droits)
+
+Chaque vidéo a **sa musique et ses effets sonores**, fabriqués par le code (`tools/video/audio.mjs`) : aucun morceau de tiers, donc **aucun droit d'auteur
+à payer** — vous pouvez les publier partout (TikTok, Instagram, WhatsApp, YouTube…). La piste est en AAC stéréo (≈ −15 LUFS, comme les réseaux sociaux).
+Les effets (« pop », « whoosh », « ding », carillons…) tombent exactement quand les éléments apparaissent à l'écran : ce sont les repères `cue(...)` de `tools/video/scenes.js`,
+et les durées des scènes sont calées sur les temps de la musique (100 battements par minute, constante `BPM`).
+
+```bash
+node video/render.mjs promo --audio-only   # ne synthétise que le son → tools/video/.tmp/audio/promo.wav (≈ 2 s)
+node video/render.mjs promo --remux        # refait le son ET remplace la piste de assets/video/promo.mp4, sans refaire les images
+node video/render.mjs promo --no-audio     # vidéo muette
+```
+
+Le tempo, les accords et les niveaux se règlent en tête de `audio.mjs` (`MIX`, `LEVEL`, `CHORDS`). Une musique tendance vous tente plus ? Importez la vidéo dans
+CapCut ou TikTok et remplacez la piste : l'image reste la même.
+Sur le site, la vidéo d'accueil démarre **sans son** (règle des navigateurs : pas de son sans clic) ; le bouton ▶ « Avec le son » l'ouvre en grand avec la musique et la voix.
+
+### Voix off (en français, fabriquée sur place)
+
+Une voix de femme **lit le texte à voix haute** : l'accroche, le nom et le prix de chaque modèle (« … à cent vingt ou-gui-ya »), puis le numéro WhatsApp.
+Elle est fabriquée **sur l'ordinateur** par le moteur Piper (voix française « siwis ») lancé avec `sherpa-onnx-node` : pas de compte, pas de clé d'API, pas d'abonnement.
+Pendant qu'elle parle, la musique baisse toute seule (« ducking » de 8 dB) et chaque phrase tombe au moment voulu. Le texte et les temps se règlent dans `tools/video/scenes.js` :
+
+```js
+say(0.3, 'Votre CV à moderniser ?', { max: 2.4 });                          // seconde de départ, texte, options
+say(t0 + 0.3, `Commandez sur WhatsApp : ${phoneWords(phone)}.`, { max: 5.2, take: 2 });
+```
+
+* **Première fois** : `npm install` (dans `tools/`) installe `sherpa-onnx-node` en version **1.13.8 exactement** (les versions 2.x ont retiré la phonétisation française : la voix
+  ne démarre plus — ne mettez pas à jour sans tester). Au premier rendu, la voix (≈ 67 Mo, somme SHA-256 vérifiée) est téléchargée dans `tools/video/cache/tts/` ;
+  ensuite tout marche hors ligne. Sans voix : `node video/render.mjs promo --no-voice` (musique et effets seulement).
+* **Durée** : `max` est la durée maximale de la phrase en secondes. La voix s'accélère au besoin jusqu'à ×1,25 ; au-delà, le rendu affiche un ⚠ (raccourcissez le texte ou allongez la scène).
+  Deux phrases qui se chevauchent provoquent une erreur claire.
+* **Prononciation** : `tools/video/voice.mjs` réécrit les mots que la voix lit mal (« ouguiyas » → « ou-gui-ya », « WhatsApp » → « Ouatsap ») et refuse « PowerPoint »
+  (illisible : tournez la phrase autrement). Les nombres sont écrits en toutes lettres par `tools/video/words.js` (prix, numéro de téléphone). **Écoutez toujours le résultat avant de publier.**
+* **Une phrase mal dite ?** Le moteur est un peu aléatoire : la même phrase ne sort pas pareil d'un ordinateur à l'autre (les phrases déjà faites sont gardées dans `tools/video/cache/voice/`).
+  Ajoutez `take: 2` (puis `3`…) pour tirer une autre version, ou supprimez ce dossier pour tout retirer.
+* **Licence** : la voix « siwis » est publiée en **CC BY 4.0**, il faut donc la citer : c'est fait en pied de page du site. Texte à reprendre si vous publiez les vidéos ailleurs :
+  « Voix off : voix « siwis » (SIWIS, Université d'Édimbourg, licence CC BY 4.0) via Piper et sherpa-onnx. » (`VOICE_CREDIT` dans `voice.mjs`).
+  Vous préférez votre propre voix ? Enregistrez-vous et remplacez la piste dans CapCut : l'image reste la même.
 
 ## Modifier le style
 
@@ -50,7 +91,7 @@ cd tools && npm install && npm run css        # recompile assets/css/styles.css 
 ## Tests
 
 ```bash
-node --test tools/test/*.test.mjs     # tests unitaires (prix, promos, messages WhatsApp, liens vidéo…)
+node --test tools/test/*.test.mjs     # tests unitaires (prix, promos, messages WhatsApp, liens vidéo, synthèse sonore, voix off…)
 node tools/test/e2e.mjs               # parcours complets dans un vrai navigateur (réseau simulé : rien n'est écrit sur Firestore)
 ```
 

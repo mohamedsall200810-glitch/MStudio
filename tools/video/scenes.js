@@ -1,8 +1,9 @@
 /* Scènes vidéo M-Studio. Toutes les mesures sont en « rem » (1 rem = 1 % de la largeur) : la mise en page est identique
    quelle que soit la taille de rendu. Les données (titres, prix, captures) viennent du catalogue réel (cache/data.json). */
 import {
-  an, el, background, scene, reveal, rise, brand, logoMark, priceTag, slideCard, fitBox, ratioOf, hasPromo, waIcon, checkIcon,
+  an, el, background, scene, reveal, rise, brand, logoMark, priceTag, slideCard, fitBox, ratioOf, hasPromo, waIcon, checkIcon, cue, music, say,
 } from './engine.js';
+import { ouguiyas, phoneWords } from './words.js';
 
 /* ------------------------------------------------------------------ données */
 
@@ -31,14 +32,44 @@ const FEATURED = {
   'Pages de garde': ['Pack de 5 Pages', 'Premium', 'Pack de 2 Pages'],
 };
 
+/* `head` / `hook` : textes à l'écran (les *astérisques* colorent les mots) ; `said` : phrase de la voix off pour la catégorie (showreel).
+   La voix lit à peu près le texte affiché : on privilégie les formulations qu'elle prononce de façon fiable. */
 const CAT = {
-  PowerPoint: { label: 'PowerPoint', head: 'Des présentations *qui convainquent*', sub: 'Pitchs, soutenances et rapports visuels', hook: 'Un exposé à *préparer* ?' },
-  Excel: { label: 'Excel', head: 'Vos chiffres, *enfin clairs*', sub: 'Budgets, comptabilité et tableaux de bord', hook: 'Un budget à *suivre* ?' },
-  Word: { label: 'Word', head: 'CV et documents *soignés*', sub: 'CV modernes, lettres et rapports de stage', hook: 'Un CV à *refaire* ?' },
-  'Pages de garde': { label: 'Pages de garde', head: 'Une page de garde *impeccable*', sub: 'Mémoires, TFE et exposés universitaires', hook: 'Un mémoire à *rendre* ?' },
+  PowerPoint: { label: 'PowerPoint', head: 'Des présentations *qui convainquent*', sub: 'Pitchs, soutenances et rapports visuels', hook: 'Un exposé à *préparer* ?', said: 'Des présentations qui convainquent.' },
+  Excel: { label: 'Excel', head: 'Des chiffres *enfin clairs*', sub: 'Budgets, comptabilité et tableaux de bord', hook: 'Un budget à *suivre* ?', said: 'Des chiffres enfin clairs.' },
+  Word: { label: 'Word', head: 'CV et documents *soignés*', sub: 'CV modernes, lettres et rapports de stage', hook: 'Votre CV à *moderniser* ?', said: 'Des CV et des documents soignés.' },
+  'Pages de garde': { label: 'Pages de garde', head: 'Une page de garde *impeccable*', sub: 'Mémoires, TFE et exposés universitaires', hook: 'Un mémoire à *rendre* ?', said: 'Une page de garde impeccable.' },
 };
 
+/* Voix off : comment la voix nomme chaque modèle (écrit comme il se prononce : pas de sigle ni de nom anglais difficile). Le prix dit
+   est le prix réellement payé (promotion comprise). */
+const SAID = [
+  [/soutenance/i, 'Votre soutenance'],
+  [/corporate/i, 'Une présentation corporate'],
+  [/company profile/i, 'Un profil d’entreprise'],
+  [/budget/i, 'Un budget de construction'],
+  [/journal/i, 'Un journal des devoirs'],
+  [/bienvenue/i, 'Un tutoriel Excel'],
+  [/pack de 5 cv/i, 'Un pack de cinq CV'],
+  [/pack de 2 cv/i, 'Un pack de deux CV'],
+  [/cv professionnel/i, 'Un CV professionnel'],
+  [/pack de 5 pages/i, 'Cinq pages de garde'],
+  [/premium/i, 'Un pack premium'],
+  [/pack de 2 pages/i, 'Un pack de deux pages de garde'],
+];
+const SAID_CAT = { PowerPoint: 'Une présentation', Excel: 'Un tableau Excel', Word: 'Un document Word', 'Pages de garde': 'Une page de garde' };
+const productLine = (p) => `${(SAID.find(([re]) => re.test(p.short)) || [])[1] || SAID_CAT[p.category] || 'Un modèle'}, à ${ouguiyas(eff(p))}.`;
+const plain = (text) => text.replace(/\*/g, '');
+const BRAND_LINE = 'M-Studio : des modèles prêts à l’emploi.';
+const TRUST_LINE = 'Modifiable, livré sur WhatsApp, payé en ouguiyas.';
+
 const R = (W, H) => ({ w: 100, h: (100 * H) / W });
+
+/* Grille musicale : 100 battements par minute. Toutes les séquences durent un nombre entier de temps (0,6 s), de sorte que
+   chaque changement de scène tombe sur un temps de la musique (voir audio.mjs). */
+const BPM = 100;
+const BEAT = 60 / BPM;
+const bt = (n) => Math.round(n * BEAT * 1000) / 1000; // n temps → secondes (sans bruit de virgule flottante)
 
 /* ------------------------------------------------------------------ éléments communs */
 
@@ -138,7 +169,15 @@ function waButton(parent, label, { size = 6, at = 0, top, left = '50%', translat
 /** Scène « appel à l'action » (WhatsApp + numéro + site). */
 function ctaScene(stage, r, t0, t1, brandData, { last = false, vertical = true } = {}) {
   const s = scene(stage, t0, t1, { last });
+  cue(t0 - 1.2, 'riser', { dur: 1.2, gain: 0.9 });
+  cue(t0, 'crash', { gain: 0.9 });
+  cue(t0 + 0.1, 'whoosh', { dur: 0.5, gain: 0.6 });
+  cue(t0 + Math.min(5.1, t1 - t0 - 0.6), 'ding', { n: 3, gain: 1.1 }); // note finale, sur la tonique, une fois la voix terminée
+  say(t0 + 0.3, `Commandez sur WhatsApp : ${phoneWords(brandData.phone)}.`, { max: Math.min(5.2, t1 - t0 - 0.9) });
   if (vertical) {
+    cue(t0 + 0.95, 'pop', { n: 2 });
+    cue(t0 + 1.25, 'ding', { n: 2 });
+    cue(t0 + 1.45, 'tick', { n: 1 });
     const top = r.h * 0.2;
     reveal(abs(s, { left: '8rem', right: '8rem', top: `${top}rem`, textAlign: 'center' }), 'Prêt à *commander* ?', { at: t0 + 0.15, stagger: 0.09, style: { fontSize: '11rem' } });
     const sub = el('div', 'muted', abs(s, { left: '10rem', right: '10rem', top: `${top + 27}rem`, textAlign: 'center' }), { fontSize: '4.2rem', fontWeight: 600, lineHeight: 1.25 }, 'Choisissez votre modèle, commandez sur WhatsApp et recevez votre fichier.');
@@ -150,6 +189,9 @@ function ctaScene(stage, r, t0, t1, brandData, { last = false, vertical = true }
     rise(site.parentElement, { at: t0 + 1.4 });
   } else {
     // Format paysage (vidéo d'accueil)
+    [0.5, 0.68, 0.86].forEach((d, i) => cue(t0 + d, 'tick', { n: i }));
+    cue(t0 + 1.3, 'pop', { n: 2 });
+    cue(t0 + 1.55, 'ding', { n: 2 });
     const row = abs(s, { left: '8rem', right: '8rem', top: '10rem', textAlign: 'center' });
     reveal(row, 'Commandez en *3 étapes*', { at: t0 + 0.1, stagger: 0.09, style: { fontSize: '6rem' } });
     const steps = abs(s, { left: '3rem', right: '3rem', top: '24rem', display: 'flex', justifyContent: 'center', gap: '1.6rem' });
@@ -168,8 +210,11 @@ function ctaScene(stage, r, t0, t1, brandData, { last = false, vertical = true }
 
 /* ------------------------------------------------------------------ séquences verticales (9:16) */
 
-function hookScene(stage, r, t0, t1, text, { sub = null } = {}) {
+function hookScene(stage, r, t0, t1, text, { sub = null, idx = 0 } = {}) {
   const s = scene(stage, t0, t1, { inDur: 0.25, outDur: 0.3 });
+  cue(t0 - 0.1, 'whoosh', { dur: 0.45, gain: 0.55 });
+  cue(t0 + 0.1, 'pop', { n: idx }); // la note monte à chaque accroche
+  say(t0 + 0.2, plain(text), { max: t1 - t0 - 0.3 }); // après le « pop » d'ouverture : la 1re syllabe reste nette
   brandTag(s, t0 + 0.1);
   const holder = abs(s, { left: '9rem', right: '9rem', top: `${r.h * 0.36}rem`, textAlign: 'center' });
   reveal(holder, text, { at: t0 + 0.08, stagger: 0.09, dur: 0.7, style: { fontSize: '14rem', lineHeight: 1.0 } });
@@ -182,6 +227,12 @@ function hookScene(stage, r, t0, t1, text, { sub = null } = {}) {
 
 function brandScene(stage, r, t0, t1, { line = 'Modèles prêts à l’emploi' } = {}) {
   const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.3 });
+  cue(t0 - 1.2, 'riser', { dur: 1.2 });
+  cue(t0, 'impact');
+  cue(t0, 'crash', { gain: 0.8 });
+  cue(t0 + 0.4, 'run', { count: 5, step: 0.07, oct: 1, gain: 0.8 }); // étincelles : le logo apparaît
+  cue(t0 + 1.0, 'run', { count: 4, step: 0.12, oct: 0 }); // une note par pastille
+  say(t0 + 0.35, BRAND_LINE, { max: t1 - t0 - 0.45 });
   const cy = r.h * 0.36;
   const logo = abs(s, { left: '50%', top: `${cy}rem`, width: 0, height: 0 });
   const mark = logoMark(logo, 26, { position: 'absolute', left: '-13rem', top: '-13rem' });
@@ -200,6 +251,10 @@ function brandScene(stage, r, t0, t1, { line = 'Modèles prêts à l’emploi' }
 
 function productBeat(stage, r, t0, t1, p, { index = 0, total = 1 } = {}) {
   const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.35 });
+  cue(t0 - 0.12, 'whoosh', { dur: 0.55, gain: index === 0 ? 0.35 : 0.7 });
+  cue(t0 + 0.5, 'tick', { n: 1 });
+  cue(t0 + 0.8, 'ding', { n: index }); // le prix s'affiche : une note de plus à chaque produit
+  say(t0 + 0.2, productLine(p), { max: t1 - t0 - 0.25 });
   brandTag(s, t0 + 0.1);
   const cat = CAT[p.category] || { label: p.category };
 
@@ -243,6 +298,9 @@ function productBeat(stage, r, t0, t1, p, { index = 0, total = 1 } = {}) {
 
 function trustScene(stage, r, t0, t1) {
   const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.3 });
+  cue(t0 - 0.12, 'whoosh', { dur: 0.5, gain: 0.6 });
+  [0.7, 1.1, 1.5].forEach((d, i) => cue(t0 + d, 'chime', { n: i })); // une note par coche
+  say(t0 + 0.45, TRUST_LINE, { max: t1 - t0 - 0.6 });
   brandTag(s, t0 + 0.1);
   const top = r.h * 0.18;
   reveal(abs(s, { left: '8rem', right: '8rem', top: `${top}rem`, textAlign: 'center' }), 'Pourquoi *M-Studio* ?', { at: t0 + 0.1, stagger: 0.1, style: { fontSize: '10.5rem' } });
@@ -256,22 +314,26 @@ function trustScene(stage, r, t0, t1) {
 
 function promo({ stage, W, H, data }) {
   const r = R(W, H);
-  const T = 24;
+  const tBrand = bt(9); // 3 accroches de 3 temps
+  const tProd = bt(14); // marque : 5 temps
+  const tTrust = tProd + 4 * bt(5); // 4 produits de 5 temps
+  const tCta = tTrust + bt(6); // confiance : 6 temps (la voix énumère les trois garanties)
+  const T = tCta + bt(10); // appel à l'action : 10 temps (6 s) : le temps d'entendre et de noter le numéro
   background(stage, { T });
-  hookScene(stage, r, 0, 1.7, 'Un exposé *demain* ?');
-  hookScene(stage, r, 1.7, 3.4, 'Un CV à *refaire* ?');
-  hookScene(stage, r, 3.4, 5.1, 'Un budget à *suivre* ?');
-  brandScene(stage, r, 5.1, 7.7);
+  music({ bpm: BPM, sections: [{ t: 0, kind: 'lite' }, { t: tBrand, kind: 'full' }, { t: tCta, kind: 'outro' }] });
+  hookScene(stage, r, 0, bt(3), 'Un exposé *demain* ?', { idx: 0 });
+  hookScene(stage, r, bt(3), bt(6), CAT.Word.hook, { idx: 1 });
+  hookScene(stage, r, bt(6), tBrand, 'Un budget à *suivre* ?', { idx: 2 });
+  brandScene(stage, r, tBrand, tProd);
   const picks = [
     pick(data, 'PowerPoint', ['Soutenance'], 1)[0],
     pick(data, 'Excel', ['Budget'], 1)[0],
     pick(data, 'Word', ['Pack de 5 CV'], 1)[0],
     pick(data, 'Pages de garde', ['Pack de 5 Pages'], 1)[0],
   ].filter(Boolean);
-  picks.forEach((p, i) => productBeat(stage, r, 7.7 + i * 2.75, 7.7 + (i + 1) * 2.75, p, { index: i, total: picks.length }));
-  const tTrust = 7.7 + picks.length * 2.75;
-  trustScene(stage, r, tTrust, tTrust + 3);
-  ctaScene(stage, r, tTrust + 3, T, data.brand, { last: true });
+  picks.forEach((p, i) => productBeat(stage, r, tProd + i * bt(5), tProd + (i + 1) * bt(5), p, { index: i, total: picks.length }));
+  trustScene(stage, r, tTrust, tCta);
+  ctaScene(stage, r, tCta, T, data.brand, { last: true });
   return T;
 }
 
@@ -280,10 +342,19 @@ function category(name) {
     const r = R(W, H);
     const c = CAT[name];
     const items = pick(data, name, FEATURED[name], 3);
-    const beat = 2.6;
-    const tHook = 1.9;
-    const T = tHook + items.length * beat + 3.1;
+    const beat = bt(5); // chaque produit : 5 temps (3 s)
+    const tHook = bt(4); // accroche : 1 mesure
+    const tCta = tHook + items.length * beat;
+    const T = tCta + bt(10);
     background(stage, { T });
+    music({ bpm: BPM, sections: [{ t: 0, kind: 'lite' }, { t: tHook, kind: 'full' }, { t: tCta, kind: 'outro' }] });
+    say(0.3, plain(c.hook), { max: tHook - 0.5 });
+    cue(0, 'whoosh', { dur: 0.4, gain: 0.5 });
+    cue(0.1, 'pop', { n: 0 });
+    cue(0.85, 'tick', { n: 2 }); // le prix « dès … » apparaît
+    cue(tHook - 1.2, 'riser', { dur: 1.2 });
+    cue(tHook, 'impact', { gain: 0.75 });
+    cue(tHook, 'crash', { gain: 0.5 });
     // accroche
     const s = scene(stage, 0, tHook, { inDur: 0.25, outDur: 0.3 });
     brandTag(s, 0.1);
@@ -295,20 +366,31 @@ function category(name) {
     const fp = el('div', 'chip blue', from, { fontSize: '4rem' }, `dès ${fmt(minPrice(data, name, items))}`);
     rise(fp, { at: 0.8, dur: 0.6, y: '2rem' });
     items.forEach((p, i) => productBeat(stage, r, tHook + i * beat, tHook + (i + 1) * beat, p, { index: i, total: items.length, catLabel: c.label }));
-    ctaScene(stage, r, tHook + items.length * beat, T, data.brand, { last: true });
+    ctaScene(stage, r, tCta, T, data.brand, { last: true });
     return T;
   };
 }
 
 function showreel({ stage, W, H, data }) {
   const r = R(W, H); // 100 × 56,25
-  const T = 18.4;
+  const tIntro = bt(6); // intro : 6 temps (3,6 s)
+  const beat = bt(5); // chaque catégorie : 5 temps
+  const order = ['PowerPoint', 'Excel', 'Word', 'Pages de garde'];
+  const tCta = tIntro + order.length * beat;
+  const T = tCta + bt(10);
   background(stage, { T });
+  music({ bpm: BPM, sections: [{ t: 0, kind: 'lite' }, { t: tIntro, kind: 'full' }, { t: tCta, kind: 'outro' }] });
   const B = data.brand;
+  say(0.5, BRAND_LINE, { max: tIntro - 0.7 });
+  cue(0.3, 'run', { count: 5, step: 0.07, oct: 1, gain: 0.8 }); // le logo apparaît
+  cue(1.5, 'run', { count: 4, step: 0.12, oct: 0 }); // une note par pastille
+  cue(tIntro - 1.2, 'riser', { dur: 1.2 });
+  cue(tIntro, 'impact', { gain: 0.75 });
+  cue(tIntro, 'crash', { gain: 0.5 });
 
   // 1) intro
   {
-    const s = scene(stage, 0, 3.2, { inDur: 0.3, outDur: 0.4 });
+    const s = scene(stage, 0, tIntro, { inDur: 0.3, outDur: 0.4 });
     const bw = abs(s, { left: 0, right: 0, top: '11rem', display: 'flex', justifyContent: 'center' });
     brand(bw, { size: 10, text: 7.4, at: 0.25 });
     reveal(abs(s, { left: '12rem', right: '12rem', top: '27.5rem', textAlign: 'center' }), 'Des modèles prêts à l’emploi, *pensés pour convaincre.*', { at: 0.8, stagger: 0.06, style: { fontSize: '4.2rem' } });
@@ -320,12 +402,14 @@ function showreel({ stage, W, H, data }) {
   }
 
   // 2) quatre catégories
-  const order = ['PowerPoint', 'Excel', 'Word', 'Pages de garde'];
-  const beat = 2.8;
   order.forEach((name, i) => {
-    const t0 = 3.2 + i * beat;
+    const t0 = tIntro + i * beat;
     const t1 = t0 + beat;
+    cue(t0 - 0.12, 'whoosh', { dur: 0.55, gain: i === 0 ? 0.35 : 0.7 });
+    cue(t0 + 0.3, 'tick', { n: 1 });
+    cue(t0 + 0.95, 'ding', { n: i }); // le prix s'affiche
     const c = CAT[name];
+    say(t0 + 0.3, c.said, { max: beat - 0.45 });
     const items = pick(data, name, FEATURED[name], 3);
     const s = scene(stage, t0, t1, { inDur: 0.4, outDur: 0.4 });
     const col = abs(s, { left: '7rem', top: '6rem', bottom: '6rem', width: '44rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: '2.2rem' });
@@ -353,7 +437,7 @@ function showreel({ stage, W, H, data }) {
   });
 
   // 3) appel à l'action
-  ctaScene(stage, r, 3.2 + order.length * beat, T - 0.1, B, { last: false, vertical: false }); // fondu terminé 0,1 s avant la fin : la boucle est invisible
+  ctaScene(stage, r, tCta, T - 0.1, B, { last: false, vertical: false }); // fondu terminé 0,1 s avant la fin : la boucle est invisible
   return T;
 }
 

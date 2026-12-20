@@ -1,4 +1,4 @@
-import { reset, ready, seek } from './engine.js';
+import { reset, ready, seek, getAudio } from './engine.js';
 import { SCENES } from './scenes.js';
 
 // Appelé par render.mjs : construit la scène demandée avec les données du catalogue.
@@ -9,6 +9,6 @@ window.__build = async ({ scene, W, H, data, params = {} }) => {
   const duration = SCENES[scene]({ stage, W, H, data, params });
   await ready(stage);
   seek(0);
-  return { duration };
+  return { duration, ...getAudio() };
 };
 window.__seek = seek;

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>M-Studio — moteur vidéo</title>
+<style>
+  @font-face { font-family: "PJS"; font-weight: 200 800; src: url("/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); }
+  :root { --blue: #2563eb; --blue-l: #60a5fa; --sky: #93c5fd; --green: #25d366; --ink: #f8fafc; --muted: #a9b4c8; --card: #0b1020; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #04060d; }
+  body { font-family: "PJS", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+  #stage { position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% -10%, #17295f 0%, #0a1230 44%, #05070f 100%); }
+  .fill { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; }
+  .orb { position: absolute; border-radius: 50%; will-change: transform; }
+  .gridlines { position: absolute; inset: 0; opacity: .55;
+    background-image: linear-gradient(rgba(148,163,184,.06) .1rem, transparent .1rem), linear-gradient(90deg, rgba(148,163,184,.06) .1rem, transparent .1rem);
+    background-size: 5rem 5rem; -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 100%); mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 100%); }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); pointer-events: none; }
+
+  .logo-mark { display: flex; align-items: center; justify-content: center; background: var(--blue); color: #fff; font-weight: 800;
+    box-shadow: 0 1.6rem 4rem -1rem rgba(37,99,235,.75), inset 0 .12rem 0 rgba(255,255,255,.25); }
+  .wordmark { font-weight: 800; letter-spacing: -.03em; color: #fff; }
+
+  .card { position: absolute; overflow: hidden; background: var(--card);
+    box-shadow: 0 3.2rem 6rem -1.6rem rgba(0,0,0,.75), 0 0 0 .14rem rgba(255,255,255,.12); }
+  .card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .card .shine { position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%); pointer-events: none; }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+
+  .tile { display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .chip { display: inline-flex; align-items: center; gap: .6em; font-weight: 700; border-radius: 999px; padding: .38em .95em;
+    background: rgba(255,255,255,.07); border: .1rem solid rgba(255,255,255,.16); color: #e2e8f0; letter-spacing: .01em; white-space: nowrap; }
+  .chip.blue { background: rgba(37,99,235,.2); border-color: rgba(96,165,250,.45); color: #bfdbfe; }
+
+  .w { display: inline-block; will-change: transform, opacity; }
+  .hl { color: var(--blue-l); }
+  .h { font-weight: 800; letter-spacing: -.035em; word-spacing: .08em; line-height: 1.04; }
+  .muted { color: var(--muted); }
+
+  .price { display: inline-flex; align-items: center; gap: .55em; font-weight: 800; white-space: nowrap; }
+  .price .now { background: var(--blue); color: #fff; padding: .28em .7em; border-radius: .6em; box-shadow: 0 .8rem 2.4rem -.6rem rgba(37,99,235,.8); }
+  .price .only { background: rgba(255,255,255,.12); color: #fff; padding: .28em .7em; border-radius: .6em; border: .1rem solid rgba(255,255,255,.2); }
+  .price .old { color: #94a3b8; text-decoration: line-through; text-decoration-thickness: .12em; font-weight: 600; }
+  .price .off { color: #05261a; background: #4ade80; padding: .28em .55em; border-radius: .6em; font-size: .72em; }
+
+  .wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55em; background: var(--green); color: #05261a; font-weight: 800;
+    border-radius: 999px; padding: .62em 1.3em; box-shadow: 0 1.4rem 4rem -1rem rgba(37,211,102,.7); white-space: nowrap; }
+  .wa-btn svg { width: 1.25em; height: 1.25em; fill: currentColor; }
+  .ring { position: absolute; border-radius: 999px; border: .3rem solid rgba(37,211,102,.7); pointer-events: none; opacity: 0; }
+  .check { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(74,222,128,.18); color: #4ade80; border: .12rem solid rgba(74,222,128,.5); flex: none; }
+  .check svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Diapositive de remplacement (aperçu de développement quand une capture manque) */
+  .fake { position: absolute; inset: 0; padding: 6%; display: flex; flex-direction: column; gap: 5%; }
+  .fake .t { height: 12%; border-radius: .4rem; background: rgba(255,255,255,.9); width: 62%; }
+  .fake .l { height: 5%; border-radius: .3rem; background: rgba(255,255,255,.45); }
+  .fake .b { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4%; }
+  .fake .b i { border-radius: .6rem; background: rgba(255,255,255,.22); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module" src="./boot.js"></script>
+</body>
+</html>

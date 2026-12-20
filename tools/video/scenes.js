@@ -1,0 +1,386 @@
+/* Scènes vidéo M-Studio. Toutes les mesures sont en « rem » (1 rem = 1 % de la largeur) : la mise en page est identique
+   quelle que soit la taille de rendu. Les données (titres, prix, captures) viennent du catalogue réel (cache/data.json). */
+import {
+  an, el, background, scene, reveal, rise, brand, logoMark, priceTag, slideCard, hasPromo, waIcon, checkIcon,
+} from './engine.js';
+
+/* ------------------------------------------------------------------ données */
+
+const fmt = (n) => `${Number(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} MRU`;
+const eff = (p) => (hasPromo(p) ? p.promoPrice : p.price);
+
+function pick(data, category, keywords, n) {
+  const list = data.products.filter((p) => p.category === category);
+  const out = [];
+  for (const k of keywords) {
+    const f = list.find((p) => p.title.toLowerCase().includes(k.toLowerCase()) && !out.includes(p));
+    if (f) out.push(f);
+  }
+  for (const p of list) if (out.length < n && !out.includes(p)) out.push(p);
+  return out.slice(0, n);
+}
+
+const minPrice = (data, category) => Math.min(...data.products.filter((p) => p.category === category).map(eff));
+
+/** Sélections « vitrine » : mots-clés pour viser les modèles les plus parlants, avec repli automatique. */
+const FEATURED = {
+  PowerPoint: ['Soutenance', 'Corporate', 'Company Profile'],
+  Excel: ['Budget', 'Bienvenue', 'formules'],
+  Word: ['Pack de 5 CV', 'Pack de 2 CV', 'CV Professionnel'],
+  'Pages de garde': ['Pack de 5 Pages', 'Premium'],
+};
+
+const CAT = {
+  PowerPoint: { label: 'PowerPoint', head: 'Des présentations *qui convainquent*', sub: 'Pitchs, soutenances et rapports visuels', hook: 'Un exposé à *préparer* ?' },
+  Excel: { label: 'Excel', head: 'Vos chiffres, *enfin clairs*', sub: 'Budgets, comptabilité et tableaux de bord', hook: 'Un budget à *suivre* ?' },
+  Word: { label: 'Word', head: 'CV et documents *soignés*', sub: 'CV modernes, lettres et rapports de stage', hook: 'Un CV à *refaire* ?' },
+  'Pages de garde': { label: 'Pages de garde', head: 'Une page de garde *impeccable*', sub: 'Mémoires, TFE et exposés universitaires', hook: 'Un mémoire à *rendre* ?' },
+};
+
+const R = (W, H) => ({ w: 100, h: (100 * H) / W });
+
+/* ------------------------------------------------------------------ éléments communs */
+
+function abs(parent, style, cls = '') {
+  return el('div', `abs ${cls}`.trim(), parent, style);
+}
+
+/** Flottement doux d'un élément (boucle aller-retour). */
+function bob(target, { amp = 1, dur = 3, rot = 0 } = {}) {
+  an(
+    target,
+    [
+      { transform: `translate3d(0,${amp}rem,0) rotate(${-rot}deg)` },
+      { transform: `translate3d(0,${-amp}rem,0) rotate(${rot}deg)` },
+    ],
+    { dur, ease: 'inout', loop: true, alt: true },
+  );
+}
+
+/** Petite signature de marque en haut de l'écran (vidéos verticales). */
+function brandTag(parent, at) {
+  const row = abs(parent, { left: 0, right: 0, top: '9rem', display: 'flex', justifyContent: 'center' });
+  const inner = el('div', '', row, { display: 'flex', alignItems: 'center', gap: '1.6rem', opacity: 0.92 });
+  logoMark(inner, 6);
+  el('div', 'wordmark', inner, { fontSize: '4.4rem' }, 'M-Studio');
+  rise(row, { at, dur: 0.6, y: '1rem' });
+}
+
+function chip(parent, text, { size = 2, blue = false, style = {} } = {}) {
+  return el('div', `chip${blue ? ' blue' : ''}`, parent, { fontSize: `${size}rem`, ...style }, text);
+}
+
+/** Pose une carte (vraie capture) avec entrée, flottement et reflet optionnel. */
+function card(parent, p, box, { at = 0, x = 0, y = 0, rot = 0, scale = 1, exitAt = null, from = 'right', shine = null, radius = 1.8, glow = true } = {}) {
+  const wrap = abs(parent, { left: `${box.cx}rem`, top: `${box.cy}rem`, width: 0, height: 0 });
+  const place = abs(wrap, { left: 0, top: 0, width: 0, height: 0, transform: `translate(${x}rem, ${y}rem) rotate(${rot}deg) scale(${scale})` });
+  const anim = abs(place, { left: 0, top: 0, width: 0, height: 0 });
+  const floaty = abs(anim, { left: 0, top: 0, width: 0, height: 0 });
+  const { card: c, w, h } = slideCard(floaty, p, box, { radius, shine });
+  c.style.left = `${-w / 2}rem`;
+  c.style.top = `${-h / 2}rem`;
+  if (glow) {
+    el('div', 'glow', floaty, {
+      width: `${w * 1.25}rem`, height: `${h * 1.25}rem`, left: `${-w * 0.625}rem`, top: `${-h * 0.5}rem`, zIndex: -1,
+      background: 'radial-gradient(closest-side, rgba(37,99,235,.5), rgba(37,99,235,0))',
+    });
+  }
+  const dx = from === 'right' ? 14 : from === 'left' ? -14 : 0;
+  const dy = from === 'bottom' ? 14 : 0;
+  an(
+    anim,
+    [
+      { opacity: 0, transform: `translate3d(${dx}rem,${dy}rem,0) scale(.9)`, filter: 'blur(.8rem)' },
+      { opacity: 1, transform: 'translate3d(0,0,0) scale(1)', filter: 'blur(0)' },
+    ],
+    { at, dur: 0.9, ease: 'out' },
+  );
+  if (exitAt != null) {
+    an(
+      anim,
+      [
+        { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' },
+        { opacity: 0, transform: `translate3d(${-dx * 0.6}rem,${-dy * 0.6}rem,0) scale(.95)` },
+      ],
+      { at: exitAt, dur: 0.35, ease: 'in', fill: 'forwards' },
+    );
+  }
+  bob(floaty, { amp: 0.7, dur: 2.6 + (Math.abs(rot) % 3) * 0.4, rot: 0.25 });
+  return { wrap, w, h };
+}
+
+/** Rangée de coches (confiance). */
+function checkRow(parent, text, sub, { at, size = 5, top }) {
+  const row = abs(parent, { left: '9rem', right: '9rem', top: `${top}rem`, display: 'flex', alignItems: 'center', gap: `${size * 0.8}rem` });
+  el('div', 'check', row, { width: `${size * 1.5}rem`, height: `${size * 1.5}rem` }, checkIcon);
+  const col = el('div', '', row);
+  el('div', 'h', col, { fontSize: `${size}rem`, letterSpacing: '-.02em' }, text);
+  if (sub) el('div', 'muted', col, { fontSize: `${size * 0.62}rem`, marginTop: '.4rem', fontWeight: 600 }, sub);
+  rise(row, { at, dur: 0.7, y: '3rem' });
+  return row;
+}
+
+/** Bouton WhatsApp avec anneaux qui pulsent (boucle). */
+function waButton(parent, label, { size = 6, at = 0, top, left = '50%', translate = '-50%' }) {
+  const holder = abs(parent, { left, top: `${top}rem`, transform: `translateX(${translate})` });
+  [0, 0.9].forEach((d, i) => {
+    const ring = el('div', 'ring', holder, { left: '-1rem', right: '-1rem', top: '-1rem', bottom: '-1rem' });
+    an(ring, [{ opacity: 0.7, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${1.22 + i * 0.1})` }], { at: at + 0.9 + d, dur: 1.8, ease: 'out3', loop: true, fill: 'forwards' });
+  });
+  const b = el('div', 'wa-btn', holder, { fontSize: `${size}rem`, position: 'relative' }, `${waIcon}<span>${label}</span>`);
+  an(b, [{ opacity: 0, transform: 'translateY(2.4rem) scale(.9)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { at, dur: 0.8, ease: 'back' });
+  return holder;
+}
+
+/** Scène « appel à l'action » (WhatsApp + numéro + site). */
+function ctaScene(stage, r, t0, t1, brandData, { last = false, vertical = true } = {}) {
+  const s = scene(stage, t0, t1, { last });
+  if (vertical) {
+    const top = r.h * 0.2;
+    reveal(abs(s, { left: '8rem', right: '8rem', top: `${top}rem`, textAlign: 'center' }), 'Prêt à *commander* ?', { at: t0 + 0.15, stagger: 0.09, style: { fontSize: '11rem' } });
+    const sub = el('div', 'muted', abs(s, { left: '10rem', right: '10rem', top: `${top + 27}rem`, textAlign: 'center' }), { fontSize: '4.2rem', fontWeight: 600, lineHeight: 1.25 }, 'Choisissez votre modèle, commandez sur WhatsApp et recevez votre fichier.');
+    rise(sub.parentElement, { at: t0 + 0.7 });
+    waButton(s, 'Écrire sur WhatsApp', { size: 5.4, at: t0 + 0.9, top: top + 58 });
+    const num = el('div', 'h', abs(s, { left: 0, right: 0, top: `${top + 80}rem`, textAlign: 'center' }), { fontSize: '7.4rem', letterSpacing: '-.02em' }, brandData.phone);
+    rise(num.parentElement, { at: t0 + 1.2 });
+    const site = el('div', 'muted', abs(s, { left: 0, right: 0, top: `${top + 95}rem`, textAlign: 'center' }), { fontSize: '4.2rem', fontWeight: 700 }, brandData.site);
+    rise(site.parentElement, { at: t0 + 1.4 });
+  } else {
+    // Format paysage (vidéo d'accueil)
+    const row = abs(s, { left: '8rem', right: '8rem', top: '10rem', textAlign: 'center' });
+    reveal(row, 'Commandez en *3 étapes*', { at: t0 + 0.1, stagger: 0.09, style: { fontSize: '6rem' } });
+    const steps = abs(s, { left: '3rem', right: '3rem', top: '24rem', display: 'flex', justifyContent: 'center', gap: '1.6rem' });
+    [['1', 'Choisissez'], ['2', 'Commandez sur WhatsApp'], ['3', 'Payez en MRU, recevez']].forEach(([n, label], i) => {
+      const c = el('div', 'chip', steps, { fontSize: '1.9rem', padding: '.5em 1.1em .5em .5em', gap: '.7em' });
+      el('span', 'logo-mark', c, { width: '1.9em', height: '1.9em', borderRadius: '50%', fontSize: '.9em' }, n);
+      el('span', '', c, null, label);
+      rise(c, { at: t0 + 0.5 + i * 0.18, dur: 0.6, y: '2rem' });
+    });
+    waButton(s, 'Écrire sur WhatsApp', { size: 3.4, at: t0 + 1.2, top: 33 });
+    const info = el('div', 'muted', abs(s, { left: 0, right: 0, top: '46rem', textAlign: 'center' }), { fontSize: '2.2rem', fontWeight: 700 }, `${brandData.phone}  ·  ${brandData.site}`);
+    rise(info.parentElement, { at: t0 + 1.5 });
+  }
+  return s;
+}
+
+/* ------------------------------------------------------------------ séquences verticales (9:16) */
+
+function hookScene(stage, r, t0, t1, text, { sub = null } = {}) {
+  const s = scene(stage, t0, t1, { inDur: 0.25, outDur: 0.3 });
+  brandTag(s, t0 + 0.1);
+  const holder = abs(s, { left: '9rem', right: '9rem', top: `${r.h * 0.36}rem`, textAlign: 'center' });
+  reveal(holder, text, { at: t0 + 0.08, stagger: 0.09, dur: 0.7, style: { fontSize: '14rem', lineHeight: 1.0 } });
+  if (sub) {
+    const sb = el('div', 'muted', abs(s, { left: '9rem', right: '9rem', top: `${r.h * 0.36 + 34}rem`, textAlign: 'center' }), { fontSize: '4.6rem', fontWeight: 700 }, sub);
+    rise(sb.parentElement, { at: t0 + 0.55 });
+  }
+  return s;
+}
+
+function brandScene(stage, r, t0, t1, { line = 'Modèles prêts à l’emploi' } = {}) {
+  const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.3 });
+  const cy = r.h * 0.36;
+  const logo = abs(s, { left: '50%', top: `${cy}rem`, width: 0, height: 0 });
+  const mark = logoMark(logo, 26, { position: 'absolute', left: '-13rem', top: '-13rem' });
+  an(mark, [{ opacity: 0, transform: 'scale(.55) rotate(-12deg)' }, { opacity: 1, transform: 'scale(1) rotate(0)' }], { at: t0 + 0.1, dur: 0.9, ease: 'back' });
+  bob(mark, { amp: 0.8, dur: 2.2 });
+  const wm = el('div', 'wordmark', abs(s, { left: 0, right: 0, top: `${cy + 20}rem`, textAlign: 'center' }), { fontSize: '14rem' }, 'M-Studio');
+  rise(wm.parentElement, { at: t0 + 0.35, y: '3rem' });
+  reveal(abs(s, { left: '8rem', right: '8rem', top: `${cy + 42}rem`, textAlign: 'center' }), line, { at: t0 + 0.65, stagger: 0.08, cls: 'h', style: { fontSize: '5.2rem', color: '#bfdbfe', fontWeight: 700, letterSpacing: '-.02em' } });
+  const chips = abs(s, { left: '4rem', right: '4rem', top: `${cy + 62}rem`, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '1.8rem' });
+  ['PowerPoint', 'Excel', 'Word', 'Pages de garde'].forEach((c, i) => {
+    const ch = chip(chips, c, { size: 3.4, blue: i % 2 === 0 });
+    rise(ch, { at: t0 + 1.0 + i * 0.12, dur: 0.6, y: '2rem' });
+  });
+  return s;
+}
+
+function productBeat(stage, r, t0, t1, p, { index = 0, total = 1, catLabel = null } = {}) {
+  const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.35 });
+  brandTag(s, t0 + 0.1);
+  const cat = CAT[p.category] || { label: p.category };
+  const dur = t1 - t0;
+
+  // pastille catégorie + format
+  const top = r.h * 0.165;
+  const row = abs(s, { left: 0, right: 0, top: `${top}rem`, display: 'flex', justifyContent: 'center', gap: '1.6rem' });
+  chip(row, catLabel || cat.label, { size: 3.6, blue: true });
+  if (p.format) chip(row, p.format, { size: 3.6 });
+  rise(row, { at: t0 + 0.1, dur: 0.6, y: '2rem' });
+
+  // carte
+  const boxW = 86;
+  const boxH = r.h * 0.4;
+  const cy = r.h * 0.435;
+  card(s, p, { w: boxW, h: boxH, cx: 50, cy }, { at: t0 + 0.2, exitAt: t1 - 0.4, shine: t0 + 0.9, radius: 2.2 });
+
+  // titre + prix
+  const ty = r.h * 0.665;
+  const title = abs(s, { left: '7rem', right: '7rem', top: `${ty}rem`, textAlign: 'center' });
+  const fs = p.short.length <= 22 ? 7.2 : p.short.length <= 34 ? 6.2 : 5.4;
+  reveal(title, p.short, { at: t0 + 0.45, stagger: 0.05, dur: 0.7, style: { fontSize: `${fs}rem`, lineHeight: 1.08 } });
+  const pt = abs(s, { left: 0, right: 0, top: `${ty + 19}rem`, display: 'flex', justifyContent: 'center' });
+  priceTag(pt, p, { size: 5.8, at: t0 + 0.8 });
+
+  // petits points de progression
+  if (total > 1) {
+    const dots = abs(s, { left: 0, right: 0, top: `${r.h * 0.885}rem`, display: 'flex', justifyContent: 'center', gap: '1.4rem' });
+    for (let i = 0; i < total; i++) {
+      el('i', '', dots, { width: i === index ? '5rem' : '1.6rem', height: '1.6rem', borderRadius: '9rem', background: i === index ? '#60a5fa' : 'rgba(255,255,255,.25)', display: 'block' });
+    }
+    rise(dots, { at: t0 + 0.9, dur: 0.5, y: '1rem' });
+  }
+  void dur;
+  return s;
+}
+
+function trustScene(stage, r, t0, t1) {
+  const s = scene(stage, t0, t1, { inDur: 0.3, outDur: 0.3 });
+  brandTag(s, t0 + 0.1);
+  const top = r.h * 0.18;
+  reveal(abs(s, { left: '8rem', right: '8rem', top: `${top}rem`, textAlign: 'center' }), 'Pourquoi *M-Studio* ?', { at: t0 + 0.1, stagger: 0.1, style: { fontSize: '10.5rem' } });
+  checkRow(s, '100 % modifiable', 'Textes, couleurs, images et polices', { at: t0 + 0.7, size: 6.4, top: top + 32 });
+  checkRow(s, 'Envoi direct sur WhatsApp', 'Sans créer de compte', { at: t0 + 1.1, size: 6.4, top: top + 58 });
+  checkRow(s, 'Paiement en MRU', 'Bankily · Masrivi · Sedad', { at: t0 + 1.5, size: 6.4, top: top + 84 });
+  return s;
+}
+
+/* ------------------------------------------------------------------ scènes complètes */
+
+function promo({ stage, W, H, data }) {
+  const r = R(W, H);
+  const T = 24;
+  background(stage, { T });
+  hookScene(stage, r, 0, 1.7, 'Un exposé *demain* ?');
+  hookScene(stage, r, 1.7, 3.4, 'Un CV à *refaire* ?');
+  hookScene(stage, r, 3.4, 5.1, 'Un budget à *suivre* ?');
+  brandScene(stage, r, 5.1, 7.7);
+  const picks = [
+    pick(data, 'PowerPoint', ['Soutenance'], 1)[0],
+    pick(data, 'Excel', ['Budget'], 1)[0],
+    pick(data, 'Word', ['Pack de 5 CV'], 1)[0],
+    pick(data, 'Pages de garde', ['Pack de 5 Pages'], 1)[0],
+  ].filter(Boolean);
+  picks.forEach((p, i) => productBeat(stage, r, 7.7 + i * 2.75, 7.7 + (i + 1) * 2.75, p, { index: i, total: picks.length }));
+  const tTrust = 7.7 + picks.length * 2.75;
+  trustScene(stage, r, tTrust, tTrust + 3);
+  ctaScene(stage, r, tTrust + 3, T, data.brand, { last: true });
+  return T;
+}
+
+function category(name) {
+  return ({ stage, W, H, data }) => {
+    const r = R(W, H);
+    const c = CAT[name];
+    const items = pick(data, name, FEATURED[name], name === 'Pages de garde' ? 2 : 3);
+    const beat = 2.6;
+    const tHook = 1.9;
+    const T = tHook + items.length * beat + 3.1;
+    background(stage, { T });
+    // accroche
+    const s = scene(stage, 0, tHook, { inDur: 0.25, outDur: 0.3 });
+    brandTag(s, 0.1);
+    const top = r.h * 0.33;
+    reveal(abs(s, { left: '9rem', right: '9rem', top: `${top}rem`, textAlign: 'center' }), c.hook, { at: 0.08, stagger: 0.09, style: { fontSize: '14rem', lineHeight: 1.0 } });
+    const sb = el('div', 'muted', abs(s, { left: '9rem', right: '9rem', top: `${top + 36}rem`, textAlign: 'center' }), { fontSize: '4.8rem', fontWeight: 700 }, `Modèles ${c.label} prêts à l’emploi`);
+    rise(sb.parentElement, { at: 0.55 });
+    const from = abs(s, { left: 0, right: 0, top: `${top + 52}rem`, display: 'flex', justifyContent: 'center' });
+    const fp = el('div', 'chip blue', from, { fontSize: '4rem' }, `dès ${fmt(minPrice(data, name))}`);
+    rise(fp, { at: 0.8, dur: 0.6, y: '2rem' });
+    items.forEach((p, i) => productBeat(stage, r, tHook + i * beat, tHook + (i + 1) * beat, p, { index: i, total: items.length }));
+    ctaScene(stage, r, tHook + items.length * beat, T, data.brand, { last: true });
+    return T;
+  };
+}
+
+function showreel({ stage, W, H, data }) {
+  const r = R(W, H); // 100 × 56,25
+  const T = 18.4;
+  background(stage, { T });
+  const B = data.brand;
+
+  // 1) intro
+  {
+    const s = scene(stage, 0, 3.2, { inDur: 0.6, outDur: 0.4 });
+    const bw = abs(s, { left: 0, right: 0, top: '11rem', display: 'flex', justifyContent: 'center' });
+    brand(bw, { size: 10, text: 7.4, at: 0.25 });
+    reveal(abs(s, { left: '12rem', right: '12rem', top: '27.5rem', textAlign: 'center' }), 'Des modèles prêts à l’emploi, *pensés pour convaincre.*', { at: 0.8, stagger: 0.06, style: { fontSize: '4.2rem' } });
+    const chips = abs(s, { left: 0, right: 0, top: '44.5rem', display: 'flex', justifyContent: 'center', gap: '1.4rem' });
+    ['PowerPoint', 'Excel', 'Word', 'Pages de garde'].forEach((c, i) => {
+      const ch = chip(chips, c, { size: 2, blue: i % 2 === 0 });
+      rise(ch, { at: 1.5 + i * 0.12, dur: 0.6, y: '1.6rem' });
+    });
+  }
+
+  // 2) quatre catégories
+  const order = ['PowerPoint', 'Excel', 'Word', 'Pages de garde'];
+  const beat = 2.8;
+  order.forEach((name, i) => {
+    const t0 = 3.2 + i * beat;
+    const t1 = t0 + beat;
+    const c = CAT[name];
+    const items = pick(data, name, FEATURED[name], 3);
+    const s = scene(stage, t0, t1, { inDur: 0.4, outDur: 0.4 });
+    const col = abs(s, { left: '7rem', top: '6rem', bottom: '6rem', width: '44rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: '2.2rem' });
+    const row = el('div', '', col, { display: 'flex', gap: '1.2rem' });
+    chip(row, c.label, { size: 1.9, blue: true });
+    chip(row, `dès ${fmt(minPrice(data, name))}`, { size: 1.9 });
+    rise(row, { at: t0 + 0.1, dur: 0.6, y: '1.4rem' });
+    const head = el('div', '', col);
+    reveal(head, c.head, { at: t0 + 0.25, stagger: 0.07, style: { fontSize: '4.8rem' } });
+    const sub = el('div', 'muted', col, { fontSize: '2.1rem', fontWeight: 600, lineHeight: 1.3 }, c.sub);
+    rise(sub, { at: t0 + 0.7, dur: 0.7, y: '1.4rem' });
+    const lead = items[0];
+    if (lead) {
+      const info = el('div', '', col, { marginTop: '1rem' });
+      el('div', '', info, { fontSize: '2.1rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '1rem' }, lead.short);
+      priceTag(info, lead, { size: 2.6, at: t0 + 0.95 });
+      rise(info, { at: t0 + 0.9, dur: 0.6, y: '1.2rem' });
+    }
+    // pile de cartes à droite
+    const cx = 72;
+    const cy = 28.5;
+    if (items[1]) card(s, items[1], { w: 27, h: 20, cx, cy }, { at: t0 + 0.55, x: -9, y: -5, rot: -7, scale: 0.88, from: 'bottom', exitAt: t1 - 0.4, radius: 1.2, glow: false });
+    if (items[2]) card(s, items[2], { w: 27, h: 20, cx, cy }, { at: t0 + 0.7, x: 9, y: 6, rot: 6, scale: 0.88, from: 'bottom', exitAt: t1 - 0.4, radius: 1.2, glow: false });
+    if (items[0]) card(s, items[0], { w: 36, h: 26, cx, cy }, { at: t0 + 0.2, rot: -1.5, exitAt: t1 - 0.4, shine: t0 + 1.0, radius: 1.5 });
+  });
+
+  // 3) appel à l'action
+  ctaScene(stage, r, 3.2 + order.length * beat, T, B, { last: false, vertical: false });
+  return T;
+}
+
+/* Image de partage (réseaux sociaux / WhatsApp) : image fixe 1200 × 630. */
+function og({ stage, W, H, data }) {
+  void H;
+  background(stage, { T: 20 });
+  const items = [
+    pick(data, 'PowerPoint', FEATURED.PowerPoint, 1)[0],
+    pick(data, 'Excel', FEATURED.Excel, 1)[0],
+    pick(data, 'Word', FEATURED.Word, 1)[0],
+  ].filter(Boolean);
+  const s = scene(stage, -2, 99, { inDur: 0.01, last: true });
+  const lm = abs(s, { left: '6rem', top: '6rem', display: 'flex', alignItems: 'center', gap: '1.6rem' });
+  logoMark(lm, 6.4);
+  el('div', 'wordmark', lm, { fontSize: '4.6rem' }, 'M-Studio');
+  reveal(abs(s, { left: '6rem', top: '16.5rem', width: '50rem' }), 'Modèles prêts à l’emploi, *pensés pour convaincre.*', { at: -1, stagger: 0, style: { fontSize: '5rem' } });
+  const row = abs(s, { left: '6rem', top: '37.5rem', display: 'flex', gap: '1rem', width: '54rem' });
+  ['PowerPoint', 'Excel', 'Word', 'Pages de garde'].forEach((c, i) => chip(row, c, { size: 1.6, blue: i % 2 === 0 }));
+  el('div', 'wa-btn', abs(s, { left: '6rem', top: '44rem' }), { fontSize: '2rem' }, `${waIcon}<span>${data.brand.phone}</span>`);
+  const cx = 76;
+  const cy = 27;
+  if (items[2]) card(s, items[2], { w: 26, h: 22, cx, cy }, { at: -1, x: 12, y: 5, rot: 7, scale: 0.9, from: 'none', radius: 1.2, glow: false });
+  if (items[1]) card(s, items[1], { w: 26, h: 22, cx, cy }, { at: -1, x: -12, y: -6, rot: -7, scale: 0.9, from: 'none', radius: 1.2, glow: false });
+  if (items[0]) card(s, items[0], { w: 36, h: 28, cx, cy }, { at: -1, rot: -1.5, from: 'none', radius: 1.5 });
+  void W;
+  return 8;
+}
+
+/* Icône d'application (iPhone/iPad) : « M » blanc sur fond bleu plein cadre. */
+function icon({ stage }) {
+  const wrap = el('div', 'fill', stage, { background: 'linear-gradient(145deg,#3b82f6,#1d4ed8)' });
+  el('div', '', wrap, { position: 'absolute', inset: 0 }, '<svg viewBox="0 0 64 64" width="100%" height="100%"><path fill="#fff" d="M16 46V18h6l10 17 10-17h6v28h-6V29L32 46 22 29v17z" transform="translate(32 32) scale(1.18) translate(-32 -32)"/></svg>');
+  return 1;
+}
+
+export const SCENES = { showreel, promo, powerpoint: category('PowerPoint'), excel: category('Excel'), word: category('Word'), 'pages-de-garde': category('Pages de garde'), og, icon };

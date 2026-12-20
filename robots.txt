@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://m-studio-fawn.vercel.app/sitemap.xml

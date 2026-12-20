@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Police auto-hébergée (sous-ensemble latin, poids variables 200–800) : plus rapide et sans dépendance à Google Fonts. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  [hidden] { display: none !important; }
+  body {
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #111c3a 0%, #060913 48%, #04060d 100%);
+    background-color: #060913;
+    color: #f9fafb;
+    overflow-x: hidden;
+  }
+  :focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; border-radius: 6px; }
+  img, video { max-width: 100%; }
+  html.modal-open { overflow: hidden; }
+}
+
+@layer components {
+  /* Boutons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+      select-none disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-sm { @apply px-3 py-2 text-xs; }
+  .btn-lg { @apply px-6 py-3.5 text-[15px]; }
+  .btn-primary { @apply bg-[#2563EB] text-white hover:bg-blue-500; }
+  .btn-wa { @apply bg-[#25D366] text-[#05261a] hover:bg-[#45e07d]; }
+  .btn-ghost { @apply border border-white/15 text-slate-100 hover:bg-white/10; }
+
+  /* Cartes */
+  .glass-card {
+    background: linear-gradient(180deg, rgba(15, 23, 48, 0.92) 0%, rgba(10, 15, 31, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.55);
+    box-shadow: 0 20px 40px -24px rgba(37, 99, 235, 0.45);
+  }
+  .glass-static { background: linear-gradient(180deg, rgba(15, 23, 48, 0.92) 0%, rgba(10, 15, 31, 0.96) 100%); border: 1px solid rgba(255, 255, 255, 0.09); }
+
+  .pill { @apply px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-[#0B1020] text-slate-200 border border-white/15 hover:border-blue-400/50 transition; }
+  .pill-active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #fff !important;
+    border-color: #93c5fd !important;
+    box-shadow: 0 0 22px rgba(37, 99, 235, 0.45);
+    font-weight: 600;
+  }
+  .cat-active { border-color: #3b82f6 !important; box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.55), 0 18px 36px -22px rgba(37, 99, 235, 0.55); }
+
+  .nav-link { @apply px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition; }
+  .chip { @apply rounded-xl bg-white/5 border border-white/10 py-2 px-3 text-center; }
+  .input {
+    @apply w-full bg-[#060913] border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500
+      focus:outline-none focus:border-blue-500;
+  }
+  .label { @apply block text-xs font-medium text-slate-300 mb-1.5; }
+  .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:rounded-lg; }
+
+  /* Fenêtres modales (fiche produit, panier, vidéo, admin) */
+  .modal { @apply fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4; }
+  .modal-backdrop { @apply absolute inset-0 bg-black/80 backdrop-blur-sm; }
+  .modal-panel {
+    @apply relative w-full max-h-[94dvh] sm:max-h-[90vh] flex flex-col bg-[#0B1020] text-white border border-white/15
+      rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl;
+    animation: panel-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-close { @apply w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition; }
+
+  /* Mise en forme des descriptions produit */
+  .desc { @apply text-sm text-slate-300 leading-relaxed space-y-3; }
+  .desc .desc-h { @apply font-semibold text-white pt-1; }
+  .desc ul, .desc ol { @apply space-y-1.5; }
+  .desc li { @apply relative pl-6; }
+  .desc ul li::before { content: ""; position: absolute; left: 0.45rem; top: 0.6em; width: 6px; height: 6px; border-radius: 9999px; background: #60a5fa; }
+  .desc ul li.is-check::before { content: "✓"; background: none; width: auto; height: auto; top: 0; left: 0.1rem; color: #34d399; font-weight: 800; }
+  .desc ol { counter-reset: item; }
+  .desc ol li { counter-increment: item; }
+  .desc ol li::before { content: counter(item) "."; position: absolute; left: 0; color: #60a5fa; font-weight: 700; }
+
+  /* Squelettes de chargement */
+  .skeleton {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 37%, rgba(255, 255, 255, 0.04) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+@keyframes shimmer { to { background-position: -400% 0; } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes wa-pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); } 70% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+
+.wa-float { animation: wa-pulse 2.6s ease-out infinite; }
+
+/* Notification : petite entrée douce */
+#toast:not([hidden]) { animation: toast-in 0.25s ease-out; }
+
+/* Vidéo de l'en-tête : le grand bouton lecture s'efface pendant la lecture et réapparaît au survol */
+#hero-play[data-playing="true"] #hero-play-icon { opacity: 0; }
+#hero-play[data-playing="true"]:hover #hero-play-icon,
+#hero-play[data-playing="true"]:focus-visible #hero-play-icon { opacity: 1; }
+
+/* Apparition douce au défilement (uniquement si JavaScript actif) */
+.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .skeleton, .wa-float, .modal-panel { animation: none !important; }
+  .glass-card:hover { transform: none; }
+}

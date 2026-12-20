@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M-Studio — Modèles PowerPoint, Excel, Word et pages de garde en MRU</title>
+  <meta name="description" content="M-Studio : modèles PowerPoint, Excel, Word et pages de garde 100 % modifiables. Aperçus en vidéo, paiement en MRU (Bankily, Masrivi, Sedad) et commande directe sur WhatsApp." />
+  <meta name="theme-color" content="#060913" />
+  <link rel="canonical" href="https://m-studio-fawn.vercel.app/" />
+
+  <!-- Aperçu lors du partage du lien (WhatsApp, Facebook, etc.) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="M-Studio" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="M-Studio — Des modèles prêts à l'emploi, pensés pour convaincre" />
+  <meta property="og:description" content="PowerPoint, Excel, Word et pages de garde 100 % modifiables. Paiement en MRU (Bankily, Masrivi, Sedad), commande sur WhatsApp." />
+  <meta property="og:url" content="https://m-studio-fawn.vercel.app/" />
+  <meta property="og:image" content="https://m-studio-fawn.vercel.app/assets/img/og-image.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+
+  <!-- Chargement rapide : police locale, connexion anticipée à la base, image d'aperçu de la vidéo -->
+  <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/video/showreel-poster.jpg?v=1" as="image" fetchpriority="high" />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=1" />
+
+  <!--
+    CONFIGURATION DU SITE (un seul endroit à modifier).
+    Le catalogue est demandé à Firestore dès le début de la page, avant même le chargement du reste du code.
+  -->
+  <script>
+    document.documentElement.classList.add("js");
+    window.MSTUDIO = {
+      whatsapp: "22249516554",
+      siteUrl: "https://m-studio-fawn.vercel.app",
+      sdkVersion: "10.12.2",
+      firebase: {
+        apiKey: "AIzaSyCsry94HlMkEJ5HQLTDVUDAdkfqugSedTs",
+        authDomain: "m-studio-d4562.firebaseapp.com",
+        projectId: "m-studio-d4562",
+        storageBucket: "m-studio-d4562.firebasestorage.app",
+        messagingSenderId: "250476046669",
+        appId: "1:250476046669:web:70726b91adc7afd037ef04",
+        measurementId: "G-ZJZ1FE9YC0"
+      }
+    };
+    try {
+      var f = window.MSTUDIO.firebase;
+      window.MSTUDIO.productsRequest = fetch(
+        "https://firestore.googleapis.com/v1/projects/" + f.projectId + "/databases/(default)/documents/products?pageSize=300&key=" + f.apiKey
+      ).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+      window.MSTUDIO.productsRequest.catch(function () {});
+    } catch (e) {}
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://m-studio-fawn.vercel.app/#org",
+        "name": "M-Studio",
+        "url": "https://m-studio-fawn.vercel.app/",
+        "logo": "https://m-studio-fawn.vercel.app/assets/img/apple-touch-icon.png",
+        "contactPoint": { "@type": "ContactPoint", "contactType": "customer service", "telephone": "+22249516554", "availableLanguage": "French" }
+      },
+      {
+        "@type": "WebSite",
+        "name": "M-Studio",
+        "url": "https://m-studio-fawn.vercel.app/",
+        "inLanguage": "fr",
+        "publisher": { "@id": "https://m-studio-fawn.vercel.app/#org" }
+      },
+      {
+        "@type": "VideoObject",
+        "name": "M-Studio : modèles PowerPoint, Excel, Word et pages de garde",
+        "description": "Aperçu en vidéo des modèles numériques M-Studio, payables en MRU et commandés sur WhatsApp.",
+        "thumbnailUrl": "https://m-studio-fawn.vercel.app/assets/video/showreel-poster.jpg?v=1",
+        "contentUrl": "https://m-studio-fawn.vercel.app/assets/video/showreel.mp4?v=1",
+        "uploadDate": "2026-12-20",
+        "publisher": { "@id": "https://m-studio-fawn.vercel.app/#org" }
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+  <a href="#catalogue" class="skip-link">Aller au catalogue</a>
+
+  <!-- Icônes (une seule fois, réutilisées partout) -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/><path d="M2.5 3.5h2.3l2.4 11.1a1.5 1.5 0 001.5 1.2h8.7a1.5 1.5 0 001.5-1.1l1.6-6.4H6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- EN-TÊTE -->
+  <header class="sticky top-0 z-40 bg-[#060913]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0" aria-label="M-Studio — accueil">
+        <span class="w-9 h-9 rounded-xl bg-[#2563EB] flex items-center justify-center font-extrabold text-lg text-white shadow-lg shadow-blue-600/30">M</span>
+        <span class="font-bold text-lg tracking-tight text-white">M-Studio</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 text-sm" aria-label="Navigation principale">
+        <a class="nav-link" href="#videos">Vidéos</a>
+        <a class="nav-link" href="#catalogue">Catalogue</a>
+        <a class="nav-link" id="nav-promos" href="#promotions" hidden>Promotions</a>
+        <a class="nav-link" href="#comment">Comment ça marche</a>
+        <a class="nav-link" href="#avis">Avis</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-action="open-cart" class="btn btn-ghost btn-sm" aria-label="Ouvrir le panier">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-cart" /></svg>
+          <span class="hidden sm:inline">Panier</span>
+          <span id="cart-count" class="px-1.5 py-0.5 rounded-md bg-[#2563EB] text-white text-[11px] leading-none">0</span>
+        </button>
+        <a data-wa="general" href="https://wa.me/22249516554" target="_blank" rel="noopener" class="btn btn-wa btn-sm">
+          <svg class="w-4 h-4" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg>
+          <span class="hidden sm:inline">Commander</span><span class="sm:hidden">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl w-full mx-auto px-4 pt-8 sm:pt-12 pb-16 space-y-16 sm:space-y-20">
+
+    <!-- HERO : texte + vidéo -->
+    <section aria-labelledby="hero-title">
+      <div class="grid lg:grid-cols-[1.02fr_1fr] gap-10 lg:gap-12 items-center">
+        <div class="space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-medium">
+            PPTX · XLSX · DOCX · PDF · Sans création de compte
+          </div>
+          <h1 id="hero-title" class="text-[2rem] sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Des modèles prêts à l'emploi, <span class="text-blue-400">pensés pour convaincre<span class="-ml-[0.1em]">.</span></span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Choisissez votre modèle, regardez l'aperçu en vidéo et commandez directement sur WhatsApp en <strong>MRU</strong> via <strong>Bankily</strong>, <strong>Masrivi</strong> ou <strong>Sedad</strong>.
+          </p>
+          <div class="flex flex-wrap justify-center lg:justify-start gap-3">
+            <a href="#catalogue" class="btn btn-primary btn-lg">Explorer le catalogue</a>
+            <a data-wa="general" href="https://wa.me/22249516554" target="_blank" rel="noopener" class="btn btn-wa btn-lg">
+              <svg class="w-5 h-5" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg>
+              Écrire sur WhatsApp
+            </a>
+          </div>
+          <ul class="grid grid-cols-3 gap-2.5 max-w-md mx-auto lg:mx-0 text-[11px] sm:text-xs text-slate-300">
+            <li class="chip">100 % modifiable</li>
+            <li class="chip">Paiement MRU local</li>
+            <li class="chip">Envoi WhatsApp direct</li>
+          </ul>
+          <p id="hero-count" class="text-xs text-slate-400 min-h-[1rem]" aria-live="polite"></p>
+        </div>
+
+        <figure class="relative">
+          <div class="absolute -inset-5 rounded-[2rem] bg-blue-600/20 blur-3xl" aria-hidden="true"></div>
+          <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] shadow-2xl shadow-blue-950/60 aspect-video">
+            <video id="hero-video" class="absolute inset-0 w-full h-full object-cover" muted loop playsinline preload="none"
+                   poster="/assets/video/showreel-poster.jpg?v=1" aria-label="Aperçu en vidéo des modèles M-Studio" width="960" height="540">
+              <source src="/assets/video/showreel.mp4?v=1" type="video/mp4" />
+            </video>
+            <button type="button" id="hero-play" data-action="open-video" data-video-id="showreel"
+                    data-video-src="/assets/video/showreel.mp4?v=1" data-video-poster="/assets/video/showreel-poster.jpg?v=1"
+                    data-video-title="M-Studio : nos modèles en vidéo" data-video-ratio="16 / 9" data-video-category=""
+                    class="absolute inset-0 flex items-center justify-center group" aria-label="Regarder la vidéo en grand">
+              <span id="hero-play-icon" class="w-16 h-16 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center transition group-hover:scale-105 group-hover:bg-blue-600/80">
+                <svg class="w-7 h-7 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg>
+              </span>
+            </button>
+          </div>
+          <figcaption class="mt-3 text-center text-xs text-slate-400">Un aperçu rapide de nos modèles</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- VIDÉOS -->
+    <section id="videos" aria-labelledby="videos-title" class="space-y-5 reveal">
+      <div>
+        <h2 id="videos-title" class="text-xl sm:text-2xl font-bold text-white">Découvrez nos modèles en vidéo</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">De courts aperçus pour choisir plus vite. Touchez une vidéo pour la regarder, puis partagez-la sur WhatsApp.</p>
+      </div>
+
+      <div class="flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible">
+        <button type="button" data-action="open-video" data-video-id="promo" data-video-src="/assets/video/promo.mp4?v=1" data-video-poster="/assets/video/promo-poster.jpg?v=1" data-video-title="M-Studio en 20 secondes" data-video-ratio="9 / 16" data-video-category=""
+                class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
+          <img src="/assets/video/promo-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
+          <span class="absolute bottom-3 left-3 right-3">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-blue-300">Présentation</span>
+            <span class="block text-sm font-bold text-white leading-tight">M-Studio en 20 secondes</span>
+          </span>
+        </button>
+
+        <button type="button" data-action="open-video" data-video-id="powerpoint" data-video-src="/assets/video/powerpoint.mp4?v=1" data-video-poster="/assets/video/powerpoint-poster.jpg?v=1" data-video-title="Modèles PowerPoint" data-video-ratio="9 / 16" data-video-category="PowerPoint"
+                class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
+          <img src="/assets/video/powerpoint-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
+          <span class="absolute bottom-3 left-3 right-3">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-orange-300">PPTX</span>
+            <span class="block text-sm font-bold text-white leading-tight">Modèles PowerPoint</span>
+          </span>
+        </button>
+
+        <button type="button" data-action="open-video" data-video-id="excel" data-video-src="/assets/video/excel.mp4?v=1" data-video-poster="/assets/video/excel-poster.jpg?v=1" data-video-title="Modèles Excel" data-video-ratio="9 / 16" data-video-category="Excel"
+                class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
+          <img src="/assets/video/excel-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
+          <span class="absolute bottom-3 left-3 right-3">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-300">XLSX</span>
+            <span class="block text-sm font-bold text-white leading-tight">Modèles Excel</span>
+          </span>
+        </button>
+
+        <button type="button" data-action="open-video" data-video-id="word" data-video-src="/assets/video/word.mp4?v=1" data-video-poster="/assets/video/word-poster.jpg?v=1" data-video-title="Modèles Word : CV et documents" data-video-ratio="9 / 16" data-video-category="Word"
+                class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
+          <img src="/assets/video/word-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
+          <span class="absolute bottom-3 left-3 right-3">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">DOCX</span>
+            <span class="block text-sm font-bold text-white leading-tight">Modèles Word</span>
+          </span>
+        </button>
+
+        <button type="button" data-action="open-video" data-video-id="pages-de-garde" data-video-src="/assets/video/pages-de-garde.mp4?v=1" data-video-poster="/assets/video/pages-de-garde-poster.jpg?v=1" data-video-title="Pages de garde" data-video-ratio="9 / 16" data-video-category="Pages de garde"
+                class="video-card group relative shrink-0 snap-start w-[46vw] max-w-[200px] sm:w-auto sm:max-w-none aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b1020] text-left transition hover:border-blue-400/60">
+          <img src="/assets/video/pages-de-garde-poster.jpg?v=1" alt="" loading="lazy" decoding="async" width="360" height="640" class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10"></span>
+          <span class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 backdrop-blur border border-white/25 flex items-center justify-center"><svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg></span>
+          <span class="absolute bottom-3 left-3 right-3">
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-300">Mémoires · TFE</span>
+            <span class="block text-sm font-bold text-white leading-tight">Pages de garde</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- COMMENT ÇA MARCHE -->
+    <section id="comment" aria-labelledby="how-title" class="space-y-6 reveal">
+      <div class="text-center">
+        <h2 id="how-title" class="text-xl sm:text-2xl font-bold text-white">Commander en 3 étapes</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Simple, rapide et en MRU. Aucun compte à créer.</p>
+      </div>
+      <ol class="grid md:grid-cols-3 gap-4">
+        <li class="glass-static rounded-2xl p-5 flex gap-4">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-[#2563EB] text-white font-extrabold flex items-center justify-center">1</span>
+          <div>
+            <h3 class="font-bold text-white">Choisissez</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Parcourez le catalogue, regardez l'aperçu et ouvrez la fiche du modèle qui vous convient.</p>
+          </div>
+        </li>
+        <li class="glass-static rounded-2xl p-5 flex gap-4">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-[#2563EB] text-white font-extrabold flex items-center justify-center">2</span>
+          <div>
+            <h3 class="font-bold text-white">Commandez sur WhatsApp</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Un message prêt à envoyer s'ouvre avec votre commande. Il ne reste qu'à l'envoyer.</p>
+          </div>
+        </li>
+        <li class="glass-static rounded-2xl p-5 flex gap-4">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-[#2563EB] text-white font-extrabold flex items-center justify-center">3</span>
+          <div>
+            <h3 class="font-bold text-white">Payez en MRU, recevez votre fichier</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Réglez par Bankily, Masrivi ou Sedad. Votre fichier vous est envoyé directement sur WhatsApp.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- CATÉGORIES -->
+    <section id="categories" aria-labelledby="cat-title" class="space-y-4 reveal">
+      <div>
+        <h2 id="cat-title" class="text-xl sm:text-2xl font-bold text-white">Catégories</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Cliquez sur un univers pour filtrer instantanément.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <button type="button" data-action="select-category" data-cat="PowerPoint" class="cat-card glass-card text-left rounded-2xl p-5 flex items-start gap-4">
+          <span class="w-12 h-12 rounded-xl bg-[#4A1C14] text-[#FDBA74] flex items-center justify-center font-extrabold text-lg shrink-0">P</span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center justify-between gap-2"><span class="text-lg font-bold text-white">PowerPoint</span><span data-count="PowerPoint" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">–</span></span>
+            <span class="block text-xs text-slate-400 mt-1">Pitchs, présentations financières, cours et rapports visuels.</span>
+          </span>
+        </button>
+        <button type="button" data-action="select-category" data-cat="Excel" class="cat-card glass-card text-left rounded-2xl p-5 flex items-start gap-4">
+          <span class="w-12 h-12 rounded-xl bg-[#133322] text-[#86EFAC] flex items-center justify-center font-extrabold text-lg shrink-0">X</span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center justify-between gap-2"><span class="text-lg font-bold text-white">Excel</span><span data-count="Excel" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">–</span></span>
+            <span class="block text-xs text-slate-400 mt-1">Comptabilité, budgets, facturation et tableaux de bord.</span>
+          </span>
+        </button>
+        <button type="button" data-action="select-category" data-cat="Word" class="cat-card glass-card text-left rounded-2xl p-5 flex items-start gap-4">
+          <span class="w-12 h-12 rounded-xl bg-[#172554] text-[#93C5FD] flex items-center justify-center font-extrabold text-lg shrink-0">W</span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center justify-between gap-2"><span class="text-lg font-bold text-white">Word</span><span data-count="Word" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">–</span></span>
+            <span class="block text-xs text-slate-400 mt-1">CV modernes, lettres officielles, rapports de stage et dossiers.</span>
+          </span>
+        </button>
+        <button type="button" data-action="select-category" data-cat="Pages de garde" class="cat-card glass-card text-left rounded-2xl p-5 flex items-start gap-4">
+          <span class="w-12 h-12 rounded-xl bg-[#27303F] text-[#E2E8F0] flex items-center justify-center font-extrabold text-lg shrink-0">G</span>
+          <span class="flex-1 min-w-0">
+            <span class="flex items-center justify-between gap-2"><span class="text-lg font-bold text-white">Pages de garde</span><span data-count="Pages de garde" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">–</span></span>
+            <span class="block text-xs text-slate-400 mt-1">Mémoires, TFE, exposés universitaires et documents soignés.</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PROMOTIONS (affichées seulement s'il y en a) -->
+    <section id="promotions" aria-labelledby="promo-title" class="space-y-4" hidden>
+      <div class="flex items-end justify-between gap-3">
+        <h2 id="promo-title" class="text-xl sm:text-2xl font-bold text-white">Promotions</h2>
+        <span class="text-xs text-blue-300">Offres limitées en MRU</span>
+      </div>
+      <div id="promo-grid" class="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible"></div>
+    </section>
+
+    <!-- CATALOGUE -->
+    <section id="catalogue" aria-labelledby="catalogue-title" class="space-y-6">
+      <div>
+        <h2 id="catalogue-title" class="text-xl sm:text-2xl font-bold text-white">Tous les modèles</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Touchez un modèle pour voir l'aperçu, la description et la vidéo.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrer par catégorie">
+        <button type="button" data-action="select-category" data-cat="Tous" class="cat-pill pill pill-active">Tous les modèles</button>
+        <button type="button" data-action="select-category" data-cat="PowerPoint" class="cat-pill pill">PowerPoint</button>
+        <button type="button" data-action="select-category" data-cat="Excel" class="cat-pill pill">Excel</button>
+        <button type="button" data-action="select-category" data-cat="Word" class="cat-pill pill">Word</button>
+        <button type="button" data-action="select-category" data-cat="Pages de garde" class="cat-pill pill">Pages de garde</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <label class="sr-only" for="search-input">Rechercher un modèle</label>
+        <input id="search-input" type="search" placeholder="Rechercher un modèle, un thème, un format..." autocomplete="off"
+               class="flex-1 bg-[#0B1020] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" />
+        <label class="sr-only" for="sort-select">Trier</label>
+        <select id="sort-select" class="bg-[#0B1020] border border-white/15 rounded-xl px-4 py-3 text-sm text-slate-200">
+          <option value="popularity">Recommandés</option>
+          <option value="newest">Nouveautés</option>
+          <option value="price-asc">Prix croissant (MRU)</option>
+          <option value="price-desc">Prix décroissant (MRU)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400" aria-live="polite">
+        <span id="sync-status">Chargement du catalogue…</span>
+        <span id="result-count"></span>
+      </div>
+
+      <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <noscript><p class="col-span-full text-sm text-slate-300">Le catalogue nécessite JavaScript. Écrivez-nous sur <a class="underline" href="https://wa.me/22249516554">WhatsApp</a> pour commander.</p></noscript>
+      </div>
+    </section>
+
+    <!-- AVIS CLIENTS -->
+    <section id="avis" aria-labelledby="avis-title" class="space-y-4 reveal">
+      <h2 id="avis-title" class="text-xl sm:text-2xl font-bold text-white">Avis clients</h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <figure class="rounded-2xl glass-static p-5 text-xs flex flex-col justify-between">
+          <div>
+            <div class="text-amber-400 font-semibold mb-2"><span aria-label="5 étoiles sur 5">★★★★★</span> <span class="text-slate-400 font-normal ml-1">Excel</span></div>
+            <blockquote class="text-slate-200 text-sm leading-relaxed">« Tableau clair et rapide à adapter pour mon suivi mensuel. »</blockquote>
+          </div>
+          <figcaption class="text-slate-400 mt-4 pt-3 border-t border-white/10">Aminata S. · Nouakchott</figcaption>
+        </figure>
+        <figure class="rounded-2xl glass-static p-5 text-xs flex flex-col justify-between">
+          <div>
+            <div class="text-amber-400 font-semibold mb-2"><span aria-label="5 étoiles sur 5">★★★★★</span> <span class="text-slate-400 font-normal ml-1">PowerPoint</span></div>
+            <blockquote class="text-slate-200 text-sm leading-relaxed">« Présentation soignée, idéale pour un pitch ou un exposé. »</blockquote>
+          </div>
+          <figcaption class="text-slate-400 mt-4 pt-3 border-t border-white/10">Yacoub M. · Nouadhibou</figcaption>
+        </figure>
+        <figure class="rounded-2xl glass-static p-5 text-xs flex flex-col justify-between">
+          <div>
+            <div class="text-amber-400 font-semibold mb-2"><span aria-label="4 étoiles sur 5">★★★★☆</span> <span class="text-slate-400 font-normal ml-1">Pages de garde</span></div>
+            <blockquote class="text-slate-200 text-sm leading-relaxed">« Mise en page propre pour mon rapport de stage. »</blockquote>
+          </div>
+          <figcaption class="text-slate-400 mt-4 pt-3 border-t border-white/10">Mariem D. · Rosso</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" aria-labelledby="faq-title" class="space-y-4 reveal max-w-3xl mx-auto w-full">
+      <h2 id="faq-title" class="text-xl sm:text-2xl font-bold text-white text-center">Questions fréquentes</h2>
+      <div class="space-y-2.5">
+        <details class="faq group glass-static rounded-2xl">
+          <summary class="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 font-semibold text-sm text-white">Comment passer commande ?<svg class="w-4 h-4 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true"><use href="#i-chev" /></svg></summary>
+          <p class="px-5 pb-4 text-sm text-slate-300 leading-relaxed">Ouvrez la fiche d'un modèle et touchez « Acheter sur WhatsApp », ou ajoutez plusieurs modèles au panier puis « Acheter via WhatsApp ». Un message prêt à envoyer s'ouvre avec le nom des modèles, le total et votre moyen de paiement.</p>
+        </details>
+        <details class="faq group glass-static rounded-2xl">
+          <summary class="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 font-semibold text-sm text-white">Comment payer ?<svg class="w-4 h-4 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true"><use href="#i-chev" /></svg></summary>
+          <p class="px-5 pb-4 text-sm text-slate-300 leading-relaxed">En ouguiya (MRU), par Bankily, Masrivi ou Sedad. Choisissez votre moyen de paiement dans le panier : il est ajouté automatiquement à votre message WhatsApp.</p>
+        </details>
+        <details class="faq group glass-static rounded-2xl">
+          <summary class="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 font-semibold text-sm text-white">Comment je reçois mon fichier ?<svg class="w-4 h-4 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true"><use href="#i-chev" /></svg></summary>
+          <p class="px-5 pb-4 text-sm text-slate-300 leading-relaxed">Directement sur WhatsApp, dans la conversation de votre commande. Aucun compte à créer sur le site.</p>
+        </details>
+        <details class="faq group glass-static rounded-2xl">
+          <summary class="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 font-semibold text-sm text-white">Les modèles sont-ils modifiables ?<svg class="w-4 h-4 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true"><use href="#i-chev" /></svg></summary>
+          <p class="px-5 pb-4 text-sm text-slate-300 leading-relaxed">Oui, ils sont 100 % modifiables : textes, couleurs, images et polices se changent librement.</p>
+        </details>
+        <details class="faq group glass-static rounded-2xl">
+          <summary class="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 font-semibold text-sm text-white">Avec quels logiciels ouvrir les fichiers ?<svg class="w-4 h-4 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true"><use href="#i-chev" /></svg></summary>
+          <p class="px-5 pb-4 text-sm text-slate-300 leading-relaxed">Les fichiers PPTX, XLSX et DOCX s'ouvrent avec Microsoft PowerPoint, Excel et Word. Ils peuvent aussi être importés dans Google Slides, Google Sheets et Google Docs.</p>
+        </details>
+        <details class="faq group glass-static rounded-2xl">
+          <summary class="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 font-semibold text-sm text-white">J'ai une question avant d'acheter<svg class="w-4 h-4 shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true"><use href="#i-chev" /></svg></summary>
+          <p class="px-5 pb-4 text-sm text-slate-300 leading-relaxed">Écrivez-nous sur WhatsApp au <a data-wa="general" class="underline text-blue-300" href="https://wa.me/22249516554" target="_blank" rel="noopener">+222 49 51 65 54</a> : nous vous aidons à choisir le bon modèle.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- APPEL FINAL -->
+    <section aria-labelledby="cta-title" class="reveal">
+      <div class="rounded-3xl glass-static px-6 py-10 sm:px-10 text-center space-y-4 bg-gradient-to-b from-blue-600/10 to-transparent">
+        <h2 id="cta-title" class="text-2xl sm:text-3xl font-extrabold text-white">Prêt à gagner du temps ?</h2>
+        <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">Choisissez votre modèle ou écrivez-nous : on vous aide à trouver celui qui convient à votre projet.</p>
+        <div class="flex flex-wrap justify-center gap-3 pt-1">
+          <a href="#catalogue" class="btn btn-primary btn-lg">Voir le catalogue</a>
+          <a data-wa="general" href="https://wa.me/22249516554" target="_blank" rel="noopener" class="btn btn-wa btn-lg">
+            <svg class="w-5 h-5" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg>
+            Écrire sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIED DE PAGE -->
+  <footer class="border-t border-white/10 py-8 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 text-center sm:text-left">
+      <div>
+        <div class="flex items-center justify-center sm:justify-start gap-2 text-white font-bold text-sm"><span class="w-7 h-7 rounded-lg bg-[#2563EB] flex items-center justify-center text-sm font-extrabold">M</span>M-Studio</div>
+        <p class="mt-2">Modèles numériques professionnels · Paiement en MRU (Bankily · Masrivi · Sedad)</p>
+      </div>
+      <div class="flex flex-col items-center sm:items-end gap-1.5">
+        <a data-wa="general" href="https://wa.me/22249516554" target="_blank" rel="noopener" class="text-slate-200 hover:text-white underline">WhatsApp : +222 49 51 65 54</a>
+        <span>© <span id="year">2026</span> M-Studio · <button type="button" data-action="open-admin" class="underline hover:text-white">Admin</button></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BOUTON WHATSAPP FLOTTANT -->
+  <a id="wa-float" data-wa="general" href="https://wa.me/22249516554" target="_blank" rel="noopener"
+     class="wa-float hidden sm:flex fixed z-30 right-6 bottom-6 h-14 pl-4 pr-5 rounded-full bg-[#25D366] text-[#05261a] font-bold text-sm items-center gap-2 shadow-xl shadow-black/40 hover:bg-[#45e07d] transition"
+     aria-label="Écrire à M-Studio sur WhatsApp">
+    <svg class="w-7 h-7" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg>
+    <span>Une question ?</span>
+  </a>
+
+  <!-- NOTIFICATION -->
+  <div id="toast" class="fixed left-1/2 bottom-24 z-[60] -translate-x-1/2 px-4 py-2.5 rounded-xl bg-white text-[#0B1020] text-sm font-semibold shadow-xl max-w-[90vw] text-center" role="status" aria-live="polite" hidden></div>
+
+  <!-- MODALE : FICHE PRODUIT -->
+  <div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" hidden>
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div class="modal-panel sm:max-w-2xl">
+      <div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-white/10">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px] text-blue-300"><span id="pm-cat"></span><span aria-hidden="true">·</span><span id="pm-format"></span></div>
+          <h2 id="pm-title" class="text-lg sm:text-xl font-bold text-white mt-0.5 leading-snug"></h2>
+        </div>
+        <button type="button" class="modal-close" data-action="close-modal" aria-label="Fermer"><svg class="w-5 h-5" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="overflow-y-auto flex-1 px-5 py-4 space-y-4">
+        <div id="pm-media" class="rounded-xl overflow-hidden bg-[#060913] border border-white/10"></div>
+        <div id="pm-thumbs" class="flex gap-2 overflow-x-auto no-scrollbar" hidden></div>
+        <div id="pm-desc" class="desc"></div>
+        <div id="pm-related" hidden>
+          <h3 class="text-sm font-bold text-white mb-2">Vous aimerez aussi</h3>
+          <div id="pm-related-list" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 bg-[#0B1020] px-5 py-3 pb-safe">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 sm:flex-nowrap sm:justify-between">
+          <div id="pm-price" class="leading-tight"></div>
+          <div class="contents sm:flex sm:items-center sm:gap-2">
+            <button type="button" class="btn btn-ghost btn-sm ml-auto sm:ml-0" data-action="share-product" aria-label="Partager ce modèle"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-share" /></svg><span class="hidden sm:inline">Partager</span></button>
+            <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex">
+              <button type="button" id="pm-add-cart" class="btn btn-ghost btn-sm" data-action="add-cart-modal">Ajouter au panier</button>
+              <a id="pm-whatsapp" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm"><svg class="w-4 h-4" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg>Acheter sur WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : VIDÉO -->
+  <div id="video-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="vm-title" hidden>
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div id="vm-panel" class="modal-panel sm:max-w-sm">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
+        <h2 id="vm-title" class="text-base font-bold text-white leading-snug"></h2>
+        <button type="button" class="modal-close" data-action="close-modal" aria-label="Fermer"><svg class="w-5 h-5" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="flex-1 overflow-y-auto bg-black"><div id="vm-player"></div></div>
+      <div class="px-4 py-3 pb-safe border-t border-white/10 flex flex-wrap gap-2">
+        <a id="vm-whatsapp" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm flex-1 min-w-[10rem]"><svg class="w-4 h-4" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg>Commander sur WhatsApp</a>
+        <button type="button" id="vm-catalog" class="btn btn-primary btn-sm" data-action="video-catalog" hidden>Voir les modèles</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="share-video"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-share" /></svg><span class="sr-only sm:not-sr-only">Partager</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : PANIER -->
+  <div id="cart-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div class="modal-panel sm:max-w-md">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+        <h2 id="cart-title" class="font-bold text-base text-white">Votre panier</h2>
+        <button type="button" class="modal-close" data-action="close-modal" aria-label="Fermer"><svg class="w-5 h-5" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div class="overflow-y-auto flex-1 px-5 py-4 space-y-4">
+        <div id="cart-items" class="space-y-2 text-xs"></div>
+        <div class="flex justify-between font-bold text-sm border-t border-white/10 pt-3"><span>Total</span><span id="cart-total" class="text-blue-300">0 MRU</span></div>
+        <div>
+          <label for="payment-method" class="label">Moyen de paiement (MRU)</label>
+          <select id="payment-method" class="input">
+            <option value="Bankily">Bankily</option>
+            <option value="Masrivi">Masrivi</option>
+            <option value="Sedad">Sedad</option>
+          </select>
+        </div>
+      </div>
+      <div class="px-5 py-3 pb-safe border-t border-white/10">
+        <a id="cart-whatsapp-link" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-lg w-full"><svg class="w-5 h-5" fill="currentColor" aria-hidden="true"><use href="#i-wa" /></svg><span id="cart-whatsapp-label">Acheter via WhatsApp</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : ADMIN (chargée à la demande) -->
+  <div id="admin-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="admin-title" hidden>
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div class="modal-panel sm:max-w-xl">
+      <div class="flex justify-between items-center gap-3 px-5 py-4 border-b border-white/10">
+        <div><h2 id="admin-title" class="font-bold text-white">Admin M-Studio</h2><p id="admin-status" class="text-xs text-slate-400">Chargement…</p></div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="admin-logout" class="btn btn-ghost btn-sm" hidden>Déconnexion</button>
+          <button type="button" class="modal-close" data-action="close-modal" aria-label="Fermer"><svg class="w-5 h-5" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+      </div>
+      <div class="overflow-y-auto flex-1 px-5 py-4">
+        <p id="admin-error" class="hidden mb-3 text-xs text-red-300 bg-red-500/10 border border-red-400/30 rounded-xl px-3 py-2" role="alert"></p>
+
+        <form id="admin-login-form" class="space-y-2.5 mb-5" hidden>
+          <input id="admin-email" type="email" required placeholder="E-mail admin" autocomplete="username" class="input" />
+          <input id="admin-password" type="password" required placeholder="Mot de passe" autocomplete="current-password" class="input" />
+          <button class="btn btn-primary w-full">Se connecter</button>
+        </form>
+
+        <form id="product-form" class="space-y-2.5 mb-5" hidden>
+          <input type="hidden" id="edit-id" />
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <input id="p-title" required placeholder="Nom du modèle *" class="input" />
+            <select id="p-category" class="input"><option>PowerPoint</option><option>Excel</option><option>Word</option><option>Pages de garde</option></select>
+          </div>
+          <div class="grid sm:grid-cols-4 gap-2.5">
+            <input id="p-price" type="number" min="0" step="1" required placeholder="Prix (MRU) *" class="input" />
+            <input id="p-promo" type="number" min="0" step="1" placeholder="Promo (MRU)" class="input" />
+            <select id="p-format" class="input"><option>PPTX</option><option>XLSX</option><option>DOCX</option><option>PDF</option></select>
+            <input id="p-popularity" type="number" min="0" max="100" step="1" placeholder="Popularité (50)" title="Plus le nombre est grand, plus le modèle apparaît en haut (défaut : 50)" class="input" />
+          </div>
+          <input id="p-image" type="url" placeholder="URL de l'image (https://...)" class="input" />
+          <div>
+            <input id="p-video" type="url" placeholder="URL de la vidéo (optionnel) : MP4, YouTube, Facebook, TikTok, Google Drive…" class="input" />
+            <p class="text-[11px] text-slate-500 mt-1">Collez le lien de partage de votre vidéo : elle s'affichera dans la fiche du modèle.</p>
+          </div>
+          <textarea id="p-desc" rows="5" required placeholder="Description * (lignes vides = paragraphes ; lignes commençant par • ou ✔ = liste)" class="input"></textarea>
+          <div class="flex gap-2">
+            <button class="btn btn-primary flex-1" id="p-submit">Enregistrer</button>
+            <button type="button" class="btn btn-ghost" id="p-cancel" hidden>Annuler</button>
+          </div>
+        </form>
+
+        <div id="admin-list" class="space-y-2 text-xs" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/js/app.js?v=1"></script>
+</body>
+</html>
